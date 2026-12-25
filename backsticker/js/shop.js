@@ -61,7 +61,7 @@
   }
   function opening(p) {
     const cv = h('canvas'), w = Math.min(330, App.W - 56), k = 356, bar = h('div.row.hide', {}, btn('닫기', () => close()), btn('붙이러 가기', () => { close(true); App.home(); App.play(); }, 'hi')); let t0 = null, st = 0;
-    sheet([cv, bar], { label: p.name + ' 뜯는 중', lock: true, cls: 'mid', onclose: () => { tick.b = null; refresh(); } }); const pw = 150, ph = 189, sp = p.items.map(() => 0);
+    sheet([cv, bar], { label: p.name + ' 뜯는 중', lock: true, cls: 'mid', onclose: () => { tick.b = null; glad = performance.now() / 1000 + 4; refresh(); } }); const pw = 150, ph = 189, sp = p.items.map(() => 0);
     const draw = t => { if (!cv.isConnected) return; t0 ??= t; const q = t - t0, c = fit(cv, w, k), rip = clamp((q - .62) / .5); if (q > .6 && !st) { st = 1; Snd.play('rip'); }
       const gone = clamp((q - 1) / .4); c.save(); c.globalAlpha = 1 - gone; c.translate(w / 2 - pw / 2 + (q < .6 ? Math.sin(q * 70) * 5 * q : 0), 70 + ease.in(gone) * 170); pouch(c, p, pw, ph, { t, rip, inside: q < .72 }); c.restore();
       if (q > .72) p.items.forEach((id, n) => { const u = clamp((q - .72 - n * .09) / .5); if (!u) return; if (!sp[n]) { sp[n] = 1; Snd.play('pop'); } const e = ease.back(u), x = lerp(w / 2, w * (.18 + (n % 3) * .32), e), y = lerp(175, 92 + Math.floor(n / 3) * 122, e) - Math.sin(u * Math.PI) * 16; Stickers.draw(c, id, x, y, lerp(40, w * .33, e), (hash(n * 7) - .5) * .35 + (1 - u) * 3, { t: t + n * .3 }); });
@@ -79,7 +79,7 @@
   }
 
   /* ---- 가게 화면 ---- */
-  const LINES = ['천천히 골라.\n일어나기 귀찮음.', '계산은 이따가.\n…아니 지금.', '그거 귀엽지.\n나도 샀음.', '학생, 등에 뭐 붙었어.']; let line = 0;
+  const LINES = ['천천히 골라.\n일어나기 귀찮음.', '계산은 이따가.\n…아니 지금.', '그거 귀엽지.\n나도 샀음.', '학생, 등에 뭐 붙었어.']; let line = 0, glad = 0; // glad: 방금 팔아서 신난 동안. 이때만 순정만화 얼굴이 된다
   const tick = { a: null, b: null, n: 0 }; let where = null, refresh = () => where?.();
   function store() {
     where = store; const hero = h('canvas.hero', { onclick: () => { line = (line + 1) % LINES.length; Snd.play('mumble', 4); } }), cs = [], w = Math.min(196, (App.W - 46) / 2);
@@ -87,7 +87,7 @@
       h('button.pack.make', { 'data-ink': 'soft', id: 'btn-postit', onclick: () => { Snd.play('pop'); postit(); } }, h('canvas', { 'data-note': '1' }), h('b', {}, '직접 쓰는 쪽지'), h('span.price', {}, Store.s.pen ? '무제한' : Store.s.free > 0 ? `공짜 ${Store.s.free}번` : [i('rice'), String(NOTE)])));
     App.page('문방구', [hero, grid, deal() && h('button.banner', { 'data-ink': 'hi', id: 'btn-all', onclick: () => { Snd.play('tap'); detail(ALL); } }, h('b', {}, `${ALL.name} · ${tag('all')}`), h('span', {}, ALL.copy)),
       h('p.tiny', {}, till()?.fake ? '시제품이라 실제 결제는 되지 않아요.' : till() ? '한 번 사면 계속 써요. 게임이 유리해지지는 않아요.' : '스티커 팩은 앱에서 살 수 있어요.'), till() && !till().fake && h('button.link.mid', { id: 'btn-restore', onclick: () => { Snd.play('tap'); restore(); } }, '산 게 안 보이면 구매 복원')]);
-    tick.a = t => { const W = App.pageW, c = fit(hero, W, 156), L = LINES[line]; const p = new Ink.Pen(c, { seed: 4, boil: Math.floor(t * 6) }); const x = W * .24; c.save(); c.translate(x, 170); c.scale(.5, .5); Bao.draw(c, { face: line === 0 ? 'sleep' : line === 2 ? 'smug' : line === 3 ? 'sus2' : 'idle', mark: 'none', acc: 'shop', t, boil: Math.floor(t * 6), lw: 1.5, blink: t % 3.1 < .12 }); c.restore(); c.fillStyle = '#fff'; c.fillRect(0, 137, W, 30); p.line([[-6, 137], [W * .4, 139], [W + 6, 136]], { w: 4.5, step: 14 });
+    tick.a = t => { const W = App.pageW, c = fit(hero, W, 156), sold = t < glad, L = sold ? '고객님…\n또 와 줄 거지?' : LINES[line]; const p = new Ink.Pen(c, { seed: 4, boil: Math.floor(t * 6) }); const x = W * .24; c.save(); c.translate(x, 170); c.scale(.5, .5); Bao.draw(c, { wild: sold ? 'rose' : null, face: sold ? 'love' : line === 0 ? 'sleep' : line === 2 ? 'smug' : line === 3 ? 'sus2' : 'idle', mark: 'none', acc: 'shop', t, boil: Math.floor(t * 6), lw: 1.5, blink: t % 3.1 < .12 }); c.restore(); c.fillStyle = '#fff'; c.fillRect(0, 137, W, 30); p.line([[-6, 137], [W * .4, 139], [W + 6, 136]], { w: 4.5, step: 14 });
       p.shape([[x - 43, 114, 1], [x + 43, 113, 1], [x + 48, 142, 1], [x - 48, 143, 1]], { w: 3.4, step: 9, loose: 1 }); p.text('사장바오', x, 129, 21); Art.bubble(c, L, W * .66, 62, { size: 22, boil: Math.floor(t * 6), tail: [W * .35, 84] });
       const lite = tick.n++ % 3; cs.forEach(([cv, q], n) => { if (!q.holo && cv._d) return; if (q.holo && cv._d && lite) return; cv._d = 1; pouch(fit(cv, w, w * 1.24), q, w, w * 1.24, { t }); }); const nt = grid.querySelector('[data-note]'); if (nt && !nt._d) { nt._d = 1; const z = w * .72, cc = fit(nt, z, z); Stickers.draw(cc, 'note:할 말 있음|1', z * .4, z * .46, z * .72, -.12); Stickers.draw(cc, 'note:집에 감|3', z * .64, z * .6, z * .7, .1); } };
     tick.a(performance.now() / 1000);

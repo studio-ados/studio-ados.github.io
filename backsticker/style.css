@@ -40,6 +40,7 @@ i { display: inline-flex; font-style: normal; }
 .coin i svg { width: 25px; height: 25px; }
 .stat { align-items: baseline; gap: 5px; padding: 0 5px; white-space: nowrap; flex: 1; } .stat span { font-size: 17px; color: var(--sub); } .stat b { font-size: 23px; } #tag-back { justify-content: flex-end; }
 .stat.bump b { animation: bump .35s; } @keyframes bump { 30% { transform: scale(1.5) rotate(-6deg); } }
+[data-scr="match"] #bar.dim, [data-scr="match"] #bar.dim .stat span { color: #fff; }
 #clock { font-size: 31px; line-height: 1; min-width: 62px; justify-content: center; white-space: nowrap; } #clock.hot { background: linear-gradient(transparent 45%, var(--hi) 45% 92%, transparent 92%); }
 
 /* 버튼 */

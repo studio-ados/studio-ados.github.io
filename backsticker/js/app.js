@@ -90,10 +90,10 @@
   const botPool = () => { const P = Stickers.PACKS; return [...mix(P[0].items).slice(0, 3), ...mix(P.slice(1)).slice(0, 3).flatMap(p => mix(p.items).slice(0, 2))]; };
   function begin(o, tut) {
     Shop.leave(); $('page').classList.remove('on'); close(true); eng = new Engine(o); const S = Store.s, sb = $('tag-score').querySelector('b'), bb = $('tag-back').querySelector('b'), ck = $('clock'); let shown = -1;
-    const bump = el => { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }; sb.textContent = '0'; bb.textContent = '모름';
+    const bump = el => { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }; sb.textContent = '0'; bb.textContent = '모름'; $('bar').classList.remove('dim');
     const v = new MatchView(eng, { deck: Store.deck(), tut, onEnd: finish, hud: {
       score(n) { sb.textContent = String(n); bump($('tag-score')); }, back() { bump($('tag-back')); },
-      rear(on) { document.body.classList.toggle('rear', on); }, time(sec) { const n = Math.ceil(sec); if (n === shown) return; shown = n; ck.textContent = `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`; ck.classList.toggle('hot', n <= 5 && n > 0 && eng.live); if (n <= 5 && n > 0 && eng.live) Snd.play('tick2'); } } });
+      rear(on) { document.body.classList.toggle('rear', on); }, dim(on) { $('bar').classList.toggle('dim', on); }, time(sec) { const n = Math.ceil(sec); if (n === shown) return; shown = n; ck.textContent = `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`; ck.classList.toggle('hot', n <= 5 && n > 0 && eng.live); if (n <= 5 && n > 0 && eng.live) Snd.play('tick2'); } } });
     v.used = id => { Store.use(id); v.deck = Store.deck(); v.bag = v.bag.filter(Store.can); }; Snd.duck(false); Snd.bgm(null); go('match', v); Snd.play('mumble', 8); slow = 0; S.last = Date.now();
   }
   App.play = () => {
@@ -167,7 +167,7 @@
     if (!Store.s.vow) return Desk.vow(invited); if (!Store.s.nick) return naming(invited); if (Store.s.games) return toLobby();
     sheet([h('h2', {}, '초대받았음'), h('p.sub', {}, '처음이면 혼자 한 판 해보고 가도 돼요. 1분이면 끝나요.'), h('div.row', {}, btn('바로 들어가기', toLobby, 'white', { id: 'btn-go-now' }), btn('연습 먼저', () => { visit = true; App.play(); }, 'hi', { id: 'btn-go-try' }))], { label: '초대받았음', cls: 'mid' });
   }
-  /* 머리에 얹은 것: 전부 똑같은 판다라서, 같은 반에서는 저마다 다른 것을 하나씩 얹는다.
+  /* 얼굴과 머리에 얹은 것(둘은 한 쌍): 몸은 전부 똑같은 판다라서, 같은 반에서는 저마다 다른 얼굴을 하고 다른 것을 하나씩 얹는다.
      먼저 들어온 사람부터 고른 것을 쓰고, 겹치면 남은 것 중 다음 것. 폰마다 따로 셈해도 같은 답이 나온다 */
   const HATS = Bao.HATS, free = (k, used) => { let i = Math.max(0, HATS.indexOf(k)); while (used.has(HATS[i]) && used.size < HATS.length) i = (i + 1) % HATS.length; used.add(HATS[i]); return HATS[i]; };
   let wear = ''; const mine = () => { if (!HATS.includes(Store.s.hat)) { Store.s.hat = pick(HATS); Store.save(true); } return wear ||= Store.s.hat; };
@@ -188,7 +188,7 @@
   };
   App.crewUI = crewUI; function crewUI() {
     if (App.scr !== 'lobby') return; const crew = App.crew(), n = crew.filter(q => !q.busy).length, more = Desk.seen().filter(p => !p.presence.b).length - 4, st = Net.state, [a, b] = Store.s.room, msg = $('lobby-msg');
-    const cut = LINK && navigator.onLine === false; msg.textContent = cut && st !== 'in' ? '인터넷이 끊겼어요. 이어지면 바로 들어가요' : st === 'wait' || st === 'off' ? '교실 문 여는 중…' : st === 'slow' ? '문이 뻑뻑함. 조금만 더…' : st === 'no' ? (Device.stale ? '새 버전으로 바꿔야 친구랑 할 수 있어요. 혼자서는 바로 시작.' : LINK ? '지금은 친구랑 하기가 안 돼요. 혼자서는 바로 시작.' : '친구랑 하려면 “기여자”로 초대받아야 해요. 혼자서는 바로 시작.') : !Net.live ? '연결이 끊겨서 다시 잇는 중…' : n < 2 && crew.length > 1 ? '친구는 조회 중. 끝나면 여기로 와요' : n < 2 ? LINK ? '아직 나뿐. 친구를 부르거나 암호를 알려주기' : (Net.others[0] ? `아직 나뿐. 지금 ${Net.others[0][0].slice(1).replace('-', '학년 ')}반에 ${Net.others[0][1]}명 있음` : `아직 나뿐. 친구를 “기여자”로 초대하고 “${a}학년 ${b}반으로 와” 하기`) : more > 0 ? `${more}명은 다음 판에` : '친구를 톡 하면 붙고, 나를 톡 하면 머리가 바뀜';
+    const cut = LINK && navigator.onLine === false; msg.textContent = cut && st !== 'in' ? '인터넷이 끊겼어요. 이어지면 바로 들어가요' : st === 'wait' || st === 'off' ? '교실 문 여는 중…' : st === 'slow' ? '문이 뻑뻑함. 조금만 더…' : st === 'no' ? (Device.stale ? '새 버전으로 바꿔야 친구랑 할 수 있어요. 혼자서는 바로 시작.' : LINK ? '지금은 친구랑 하기가 안 돼요. 혼자서는 바로 시작.' : '친구랑 하려면 “기여자”로 초대받아야 해요. 혼자서는 바로 시작.') : !Net.live ? '연결이 끊겨서 다시 잇는 중…' : n < 2 && crew.length > 1 ? '친구는 조회 중. 끝나면 여기로 와요' : n < 2 ? LINK ? '아직 나뿐. 친구를 부르거나 암호를 알려주기' : (Net.others[0] ? `아직 나뿐. 지금 ${Net.others[0][0].slice(1).replace('-', '학년 ')}반에 ${Net.others[0][1]}명 있음` : `아직 나뿐. 친구를 “기여자”로 초대하고 “${a}학년 ${b}반으로 와” 하기`) : more > 0 ? `${more}명은 다음 판에` : '친구를 톡 하면 붙고, 나를 톡 하면 얼굴이 바뀜';
     $('btn-start').textContent = n < 2 || !Net.live ? '혼자 시작' : `${n}명이서 시작`;
   }
   Net.on(() => { if (App.scr === 'lobby') { for (const p of Net.list) Desk.meet(p); settle(); scene.hear(Desk.seen()); crewUI(); } if (App.scr === 'lobby' || match) calls(); if (match) hearAll(); });

@@ -21,7 +21,7 @@
     h2: ['에~ 마지막으로', '진짜 마지막으로', '끝으로 한마디만', '정말 끝으로', '이상… 은 아니고', '다시 한번 말하지만'],
     end: ['이상. 해산!'],
   };
-  const LOOKED = ['뭐.', '…너냐?', '방금 뭐지', '이따 두고 봐', '왜 봐', '기분 탓인가'], CAUGHT = ['야.', '손.', '뭐 해?', '다 보임.', '걸렸다.'], LATER = ['혼내는 건 이따가', '이따 혼남', '화내기도 귀찮음'], INNOCENT = ['왜.', '나 아님.', '이따 얘기해.', '날씨 좋네.', '뭐가?', '안 했는데.'];
+  const LOOKED = ['뭐.', '…너냐?', '방금 뭐지', '이따 두고 봐', '왜 봐', '기분 탓인가'], CAUGHT = ['야.', '손.', '뭐 해?', '다 보임.', '걸렸다.'], LATER = ['혼내는 건 이따가', '이따 혼남', '화내기도 귀찮음'], CUTS = Bao.deal(['noir', 'dark', 'grin', 'sketch', 'rose', 'scrawl']), BUSTS = Bao.deal(['shake', 'flood']), wildOf = v => v.wild && v.wf === v.face ? v.wild : null, /* 극단적인 그림체(wild.js): 표정이 바뀌면 저절로 풀린다 */ INNOCENT = ['왜.', '나 아님.', '이따 얘기해.', '날씨 좋네.', '뭐가?', '안 했는데.'];
 
   // 몸 위의 스티커들. now를 주면 방금 붙은 건 통 튄다
   function onBody(c, list, now = 1e9, t = 0) {
@@ -68,8 +68,8 @@
         else if (ev.f === me && ev.z === 2) { Snd.play('slap'); this.shake = .8; const [x, y] = this.toRear(ev.x, ev.y); this.pops = this.pops.filter(p => p.str !== '딱 걸림!'); this.pop('딱!', x + 66 * E.dir, y - 70, 70, { life: .9, rot: .16 }); this.hit = { x, y, t: 0 }; this.won = 1.2; this.v[ev.o].face = 'ouch'; this.v[ev.o].lt = .5; this.hud.score?.(E.my.pts); }
         else if (ev.f === E.front(me).i && this.pan < .3) this.pop('착', L.cx - 96 * L.s, L.gy - 312 * L.s, 24, { life: .5, color: '#8b8b94' });
       } else if (ev.k === 'c') {
-        if (ev.w === me) { this.drop(true); this.cut = { t: 0, who: ev.b, line: pick(CAUGHT), late: pick(LATER) }; this.shake = 1; Snd.duck(true); Snd.play('caught'); }
-        else if (ev.b === me) { const v = this.v[ev.w]; v.face = 'caught'; v.lt = 9; v.line = ''; this.bust = { t: 0, id: E.seats[ev.w].armId || pick(E.pool) }; Snd.play('bust'); this.pops = this.pops.filter(p => p.str !== '휙!'); this.pop('딱 걸림!', L.W / 2, L.top + 44, 56, { life: 1.3, rot: -.05 }); }
+        if (ev.w === me) { this.drop(true); this.cut = { t: 0, who: ev.b, line: pick(CAUGHT), late: pick(LATER), wild: this.wild = CUTS() }; this.shake = 1; Snd.duck(true); Snd.play('caught'); }
+        else if (ev.b === me) { const v = this.v[ev.w]; v.face = v.wf = 'caught'; v.wild = BUSTS(); v.lt = 9; v.line = ''; this.bust = { t: 0, id: E.seats[ev.w].armId || pick(E.pool) }; Snd.play('bust'); this.pops = this.pops.filter(p => p.str !== '휙!'); this.pop('딱 걸림!', L.W / 2, L.top + 44, 56, { life: 1.3, rot: -.05 }); }
         else if (ev.w === E.front(me).i && this.pan < .3) this.pop('야!', L.W * .5, L.gy - 300 * L.s, 40, { life: .6, color: '#8b8b94' });
       } else if (ev.k === 'fake' && ev.o === E.front(me).i) { Snd.play('fake'); this.v[ev.o].line = '…'; this.v[ev.o].lt = .7; }
       else if (ev.k === 'clear') { const v = this.v[ev.o], b = E.seats[ev.o].b, sly = b && b.dodge && E.t - b.dodge < 1.4, late = !sly && E.my.on.some(k => k.by === ev.o && k.z < 2 && E.t - k.t < 1.6), guilty = sly || late; v.face = guilty ? 'lie' : pick(['whistle', 'idle', 'derp', 'lie']); v.line = guilty ? '나 아님.' : pick(INNOCENT); v.lt = 1.2; this.hide = sly ? E.seats[ev.o].armId : null; this.note = sly ? '방금 손 뺀 듯' : late ? '한발 늦은 듯' : '기분 탓이었나'; Snd.play(guilty || v.face !== 'derp' ? 'whistle' : 'fake'); }
@@ -95,7 +95,7 @@
     move(x, y, pid) { const d = this.drag; if (d && d.pid === pid) { d.x = x; d.y = y; } }
     up(pid) { const d = this.drag; if (d && d.pid === pid) this.drop(); }
     drop(quiet) { const d = this.drag; if (!d) return; this.eng.pull(); this.back = { x: d.sx, y: d.sy, id: d.id, t: 0, slot: d.slot, keep: true }; this.drag = null; if (!quiet) Snd.play('drop'); }
-    look() { if (this.eng.turn()) { this.drop(true); const C = this.cam(); this.note = ''; this.hide = null; this.won = 0; this.pop('휙!', C.me - C.d * 60 * C.z, Math.max(this.L.top + 34, C.gy - 392 * C.z), Math.min(58, this.L.near.z * 70), { t: -.24, life: .6, rot: -.08 }); Snd.play('whip'); if (this.tut && this.tut.c === 1) this.tut.c = 2; return true; } return false; }
+    look() { if (this.eng.turn()) { this.drop(true); const C = this.cam(); this.note = ''; this.hide = null; this.won = 0; this.pop('휙!', clamp(C.me + C.d * 96 * C.z, 48, this.L.W - 48), Math.max(this.L.top + 34, C.gy - 392 * C.z), Math.min(58, this.L.near.z * 70), { t: -.24, life: .6, rot: -.08 }); Snd.play('whip'); if (this.tut && this.tut.c === 1) this.tut.c = 2; return true; } return false; }
 
     /* ---- 매 프레임 ---- */
     step(dt) {
@@ -123,7 +123,7 @@
       E.seats.forEach((s, i) => { const v = this.v[i]; let tt = 0;
         if (i === A.i) tt = s.look === LOOK || (this.cut && this.cut.who === i) || E.phase === 'end' ? 1 : 0;
         v.yaw = lerp(v.yaw, s.look === LOOK ? -1 : i === C.i && E.my.look === LOOK && (v.face === 'lie' || v.face === 'whistle') ? -.3 : 1, 1 - Math.exp(-dt * 18)); // 옆 장면에서 고개: 1 앞, -1 뒤. 딴청 부릴 때는 딴 데를 본다
-        if (tt && !v.tt && i === A.i && s.look === LOOK) { Snd.play('look'); Snd.duck(true); v.face = pick(['sus', 'sus2', 'sus']); v.line = pick(LOOKED); v.lt = 9; if (!E.my.arm) this.sly = 1.2; }
+        if (tt && !v.tt && i === A.i && s.look === LOOK) { Snd.play('look'); Snd.duck(true); v.face = v.wf = pick(['sus', 'sus2', 'sus']); v.wild = Math.random() < .3 ? CUTS() : null; v.line = pick(LOOKED); v.lt = 9; if (!E.my.arm) this.sly = 1.2; }
         if (!tt && v.tt && i === A.i && E.live && !this.cut) Snd.duck(false);
         v.tt = tt; v.turn = clamp(v.turn + (tt ? 1 : -1) * dt * 8.5, 0, 1); v.lt -= dt; if (v.lt <= 0) { v.line = ''; if (i !== A.i || !tt) v.face = s.stun > 0 ? 'dizzy' : 'idle'; }
         if (s.look === TELL && v.ps !== TELL && i === A.i) { v.hop = 1; v.pop = 0; if (this.pan < .5) Snd.play('tell'); } v.ps = s.look; v.tilt = lerp(v.tilt || 0, tt ? 0 : s.look === TELL ? -1.25 : s.sus > .5 && s.stun <= 0 ? -.3 : 0, 1 - Math.exp(-dt * 15)); v.pop = Math.min(1, (v.pop ?? 1) + dt * 4.5); v.hop = Math.max(0, v.hop - dt * 3.4); v.sq = Math.max(0, v.sq - dt * 5); });
@@ -139,7 +139,7 @@
       // 훈화 말씀
       const S = this.say, list = SAY[S.k]; S.t += dt * k; if (list.length > 1) { const i = Math.min(list.length - 1, Math.floor(E.pt / T.half * list.length)); if (i !== S.i) { S.i = i; S.str = list[i]; S.t = 0; if (this.pan < .5) Snd.play('mumble', S.str.length); } }
       this.hud.time?.(E.left, E.phase);
-      if (E.phase === 'end') { this.endT += dt; if (this.endT > 1.5 && !this.done) { this.done = true; this.onEnd?.(E.result()); } }
+      if (E.phase === 'end') { this.endT += dt; if (this.endT > 1.5 && !this.done) { this.done = true; this.onEnd?.({ ...E.result(), wild: this.wild }); } }
     }
     stuck(d) {
       const E = this.eng, L = this.L, r = clamp(d.vx * .0004, -.2, .2) + rnd(-.24, .24), ev = E.place(d.hx, d.hy, r, d.id, d.zone), head = d.zone === 'head';
@@ -172,7 +172,7 @@
       for (const p of this.pops) { if (p.t < 0) continue; if (p.burst) { Art.burst(c, p.x, p.y, p.t / p.life, p.r, 9, p.seed); continue; } const k = p.t / p.life; Art.letter(c, p.str, p.x, p.y - ease.out(k) * 18, p.size, { rot: p.rot, scale: lerp(.4, 1, ease.back(p.t / .13)), alpha: k > .7 ? (1 - k) / .3 : 1, color: p.color || INK }); }
       c.restore();
       this.big(c, f); if (this.tut) this.hints(c);
-      if (this.cut) this.closeup(c);
+      const dim = !!this.cut && this.closeup(c); if (dim !== !!this.dim) this.hud.dim?.(this.dim = dim); // 바탕이 까매지면 윗줄 글씨를 희게
       for (const q of this.slaps) { const fall = Math.max(0, q.t - 1.05), y = q.y + fall * fall * 1500, s = lerp(2.4, 1, ease.out(q.t / .09)); Stickers.draw(c, q.id, q.x + fall * 40, y, Math.min(W, 420) * .62, q.r + fall * 1.6, { scale: s, t }); }
     }
     panel(c, x, fn) { if (Math.abs(x) >= this.L.W * 1.14) return; c.save(); c.translate(x, 0); fn(); c.restore(); }
@@ -183,7 +183,7 @@
       const mark = seat.stun > 0 ? '@' : !front ? seat.look === TELL ? '!' : busy ? '♪' : susp ? '…' : seat.b?.mark || 'none' : undefined, head = k => !front && k.z === 1;
       Art.shadow(c, L.cx, L.gy + 4, 96 * Z, seat.i + 3);
       c.save(); c.translate(L.cx + (seat.look === TELL && !front ? noise(t * 24, 3) * 3 : 0), L.gy - Math.sin(V.hop * Math.PI) * 13 * Z); c.rotate(wob); c.scale(Z * sx, Z * (1 - V.sq * .035));
-      Bao.draw(c, { view: front ? 'front' : 'back', face: V.face, mark, pop: seat.look === TELL && !front ? ease.back(V.pop) * 1.25 : 1, t, boil: this.boil, seed: seat.i * 5, tilt: front ? 0 : (V.tilt || 0) + (seat.look ? 0 : Math.sin(t * 1.4) * .12), blink: V.face === 'idle' && (t % 3.4) < .12, prop: Bao.propFor(seat),
+      Bao.draw(c, { view: front ? 'front' : 'back', face: V.face, wild: wildOf(V), mark, pop: seat.look === TELL && !front ? ease.back(V.pop) * 1.25 : 1, t, boil: this.boil, seed: seat.i * 5, tilt: front ? 0 : (V.tilt || 0) + (seat.look ? 0 : Math.sin(t * 1.4) * .12), blink: V.face === 'idle' && (t % 3.4) < .12, prop: Bao.propFor(seat),
         armL: busy ? [-92, -268 + Math.sin(t * 6) * 3, .16, 1] : undefined, holdL: busy ? x => Stickers.draw(x, seat.arm.id, -94, -298 + Math.sin(t * 6) * 3, ST) : null,
         on: x => { if (front) onBody(x, V.deco, 1e9, this.t); onBody(x, list.filter(k => !head(k)), E.t, this.t); }, onH: front ? null : x => onBody(x, list.filter(head), E.t, this.t) });
       c.restore();
@@ -209,7 +209,7 @@
       const p = new Pen(c, { seed: 14, boil, lw: 1.2 }); if (far) { const swap = f ? ease.io((f - .3) / .16) : d < 0 ? 1 : 0; if (swap < 1) this.zone(c, p, C, 1, -swap * W); if (swap > 0) this.zone(c, p, C, -1, (1 - swap) * W); } // 줄이 돌면 노란색도 반대편으로 넘어간다
       // 세 마리
       const hop = Math.sin(spin * Math.PI) * 34 * z, sx = Math.max(.05, Math.abs(Math.cos(spin * Math.PI))), put = (x, s, o) => { Art.shadow(c, x, gy + 4, 90 * z, s.i + 3); c.save(); c.translate(x, gy - hop); c.scale(z * sx, z); Bao.draw(c, { view: 'side', dir: d, t: t + s.i * 1.7, boil, seed: s.i * 5, ...o }); c.restore(); };
-      const kid = (s, x, o) => { const v = this.v[s.i], yaw = v.yaw * d; put(x, s, { yaw, face: v.face, mark: s.stun > 0 ? '@' : s.look === TELL ? '!' : v.face === 'idle' ? s.b?.mark || 'none' : undefined, blink: v.face === 'idle' && (t + s.i) % 3.4 < .12, prop: Bao.propFor(s), on: q => { onBody(q, aside(v.deco, yaw, d), 1e9, t); onBody(q, aside(s.on.filter(k => k.z === 2), yaw, d), E.t, t); }, ...o }); };
+      const kid = (s, x, o) => { const v = this.v[s.i], yaw = v.yaw * d; put(x, s, { yaw, face: v.face, wild: wildOf(v), mark: s.stun > 0 ? '@' : s.look === TELL ? '!' : v.face === 'idle' ? s.b?.mark || 'none' : undefined, blink: v.face === 'idle' && (t + s.i) % 3.4 < .12, prop: Bao.propFor(s), on: q => { onBody(q, aside(v.deco, yaw, d), 1e9, t); onBody(q, aside(s.on.filter(k => k.z === 2), yaw, d), E.t, t); }, ...o }); };
       kid(A, C.front, far ? {} : { ink: Art.GREY, face: 'idle', mark: 'none' }); if (this.hide && !far && b.yaw < .9) Stickers.draw(c, this.hide, C.back - d * 8 * z, gy - 286 * z, ST * 1.1 * z, .2 * d); // 뒤로 감춘 스티커
       const arm = !far && (caught || B.arm); kid(B, C.back, arm ? { armR: 'none' } : {});
       const yaw = far ? d : this.yaw * d, face = won ? 'smug' : me.look !== LOOK ? 'idle' : caught || me.lt > .6 ? 'stare' : 'hm';
@@ -293,13 +293,13 @@
       else if (u.c === 1) { c.save(); c.fillStyle = 'rgba(23,23,26,.4)'; c.beginPath(); c.rect(0, 0, L.W, L.H); c.arc(L.bx, L.by, L.br + 10, 0, TAU, true); c.fill(); c.restore(); B('뒤가 쎄하면 나를 눌러!\n누가 붙이는 중', L.W * .5, L.my - 420 * L.ms, { size: 28, tail: [L.mx - 34 * L.ms, L.my - 300 * L.ms] }); }
     }
 
-    // 걸렸다: 빤히 보다가 혼내기도 귀찮아서 그냥 눕는다
+    // 걸렸다: 맹하게 다가오다가 두 번째 '둥'에 그림체가 통째로 바뀐다. 그래 놓고 혼내기도 귀찮아서 그냥 눕는다
     closeup(c) {
-      const { W, H } = this.L, q = this.cut, k = q.t, z = Math.min(W / 390, H / 620), lay = ease.io(clamp((k - .6) / .3)), a = k > CUT - .12 ? Math.max(0, (CUT - k) / .12) : 1, s = lerp(lerp(2.5, 1.74, ease.out(k / .1)), 1.1, lay) * z, boil = Math.floor(this.t * 9);
-      c.save(); c.globalAlpha = a; c.fillStyle = '#fff'; c.fillRect(-20, -20, W + 40, H + 40); if (lay < 1) { c.save(); c.globalAlpha = a * (1 - lay); Art.focus(c, W, H, W / 2, H * .55, Math.min(W * .62, H * .42), boil); c.restore(); }
-      c.save(); c.translate(W / 2 + noise(this.t * 30, 1) * 4 * Math.max(0, 1 - k * 2), lerp(H * .56 + (192 + Bao.tallFor(this.eng.seats[q.who]) * .4) * s, H * .93, lay)); c.scale(s, s); Bao.draw(c, { face: lay > .4 ? 'sleep' : 'stare', mark: lay > .4 ? 'z' : 'none', prop: Bao.propFor(this.eng.seats[q.who]), lay, t: this.t, boil, on: x => onBody(x, this.eng.seats[q.who].on.filter(o => o.z === 2), 1e9, this.t) }); c.restore();
-      if (lay < .5) Art.letter(c, q.line, W / 2, H * .15, Math.min(104, W * .25), { alpha: a, sw: .5, scale: ease.back((k - .06) / .12) * (1 - lay), rot: -.05 });
-      else Art.letter(c, q.late, W / 2, H * .15, Math.min(54, W * .128), { alpha: a, scale: ease.back((lay - .5) / .4), rot: -.03 }); this.badge(c, '앞', this.eng.seats[q.who].name, W / 2, H * .15 + Math.min(104, W * .25) * .8, { size: 24 }); c.restore();
+      const { W, H } = this.L, q = this.cut, k = q.t, z = Math.min(W / 390, H / 620), who = this.eng.seats[q.who], lay = ease.io(clamp((k - .76) / .24)), X = k > .19 && lay < .4 ? Bao.WILD[q.wild] : null, a = k > CUT - .12 ? Math.max(0, (CUT - k) / .12) : 1, s = lerp(lerp(2.5, 1.74, ease.out(k / .1)) * (X ? 1 + .14 * (1 - ease.out((k - .19) / .14)) : 1), 1.1, lay) * z, boil = Math.floor(this.t * 9), fy = H * .56 + (Bao.tallFor(who) * .4 - 4) * s, night = !!X?.glow;
+      c.save(); c.globalAlpha = a; c.fillStyle = '#fff'; c.fillRect(-20, -20, W + 40, H + 40); if (lay < 1) { c.save(); if (X) X.bg(c, W, H, W / 2, fy, 104 * s, this.t, boil); else { c.globalAlpha = a * (1 - lay); Art.focus(c, W, H, W / 2, H * .55, Math.min(W * .62, H * .42), boil); } c.restore(); }
+      c.save(); c.translate(W / 2 + noise(this.t * 30, 1) * 4 * Math.max(0, 1 - k * 2), lerp(fy + 196 * s, H * .93, lay)); c.scale(s, s); Bao.draw(c, { face: lay > .4 ? 'sleep' : 'stare', wild: X ? q.wild : null, mark: lay > .4 ? 'z' : 'none', prop: Bao.propFor(who), lay, t: this.t, boil, on: x => onBody(x, who.on.filter(o => o.z === 2), 1e9, this.t) }); c.restore();
+      if (lay < .5) Art.letter(c, q.line, W / 2, H * .15, Math.min(104, W * .25), { alpha: a, sw: .5, scale: ease.back((k - .06) / .12) * (1 - lay), rot: -.05, ...(night ? { color: '#fff', edge: INK } : {}) });
+      else Art.letter(c, q.late, W / 2, H * .15, Math.min(54, W * .128), { alpha: a, scale: ease.back((lay - .5) / .4), rot: -.03 }); this.badge(c, '앞', who.name, W / 2, H * .15 + Math.min(104, W * .25) * .8, { size: 24 }); c.restore(); return night;
     }
   }
 
