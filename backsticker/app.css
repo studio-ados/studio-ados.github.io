@@ -1,0 +1,4 @@
+/* 앱과 홈 화면 설치용. 노치와 아래쪽 제스처 줄을 피해서 앉힌다 */
+body { padding: var(--safe-area-inset-top, env(safe-area-inset-top, 0px)) var(--safe-area-inset-right, env(safe-area-inset-right, 0px)) var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) var(--safe-area-inset-left, env(safe-area-inset-left, 0px)); }
+/* 뒤돌아본 동안에는 맨 아래 자막 띠가 까맣다. 제스처 줄까지 이어서 칠한다 */
+@media (max-width: 559px) { body.rear { background: linear-gradient(#fff 50%, #17171a 50%); } }

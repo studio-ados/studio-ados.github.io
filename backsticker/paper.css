@@ -1,0 +1,23 @@
+/* 약관, 방침, 문의, 오픈소스 페이지. 앱 안에서 펼칠 때는 style.css의 .paper가 대신한다 */
+:root{color-scheme:light dark;--ink:#17171a;--soft:#61616b;--line:#dcdce3;--page:#fff;--mark:#e8ff47}
+@media (prefers-color-scheme:dark){:root{--ink:#f1f1f4;--soft:#b3b3bd;--line:#3d3d46;--page:#17171a;--mark:transparent}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:17px/1.7 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Segoe UI",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:42rem;margin:0 auto;padding:24px 20px 72px}
+nav{color:var(--soft);font-size:15px;line-height:2.1}
+h1{font-size:1.75rem;line-height:1.25;margin:28px 0 8px;width:fit-content;background:linear-gradient(transparent 62%,var(--mark) 62%,var(--mark) 94%,transparent 94%)}
+h2{font-size:1.15rem;margin:36px 0 6px}
+h3{font-size:1rem;margin:22px 0 4px}
+p,ul,ol,dl{margin:8px 0}
+ul,ol{padding-left:1.3em}
+li{margin:4px 0}
+.meta{color:var(--soft);margin-top:0}
+dl{border-top:1px solid var(--line)}
+dl>div{display:grid;grid-template-columns:7.5em 1fr;gap:4px 16px;padding:10px 0;border-bottom:1px solid var(--line)}
+dt{color:var(--soft)}
+dd{margin:0}
+a{color:inherit;text-underline-offset:3px}
+summary{cursor:pointer;color:var(--soft);padding:6px 0}
+pre{white-space:pre-wrap;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;color:var(--soft)}
+section+section{margin-top:64px;border-top:3px solid var(--line);padding-top:8px}
+@media (max-width:480px){dl>div{grid-template-columns:1fr}}

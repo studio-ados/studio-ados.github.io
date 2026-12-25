@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>등에 뭐 붙었어..</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="style.css?v=062391b983">
+<link rel="stylesheet" href="app.css?v=742d629873">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#ffffff"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="등에 뭐 붙었어"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="description" content="앞사람 등에 몰래 스티커 붙이고 도망가는 1분짜리 눈치 게임. 친구랑 반 암호만 맞추면 같은 반.">
+<meta property="og:type" content="website"><meta property="og:title" content="야 너 등에 뭐 붙었어.."><meta property="og:description" content="몰래 붙이고 도망가기. 한 판 1분."><meta property="og:url" content="https://studio-ados.github.io/backsticker/"><meta property="og:image" content="https://studio-ados.github.io/backsticker/icons/card.png?v=1.2.0"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="600"><meta name="twitter:card" content="summary_large_image">
+<meta name="version" content="back-1.2.0-1fc3abd823">
+</head>
+<body>
+<main id="app" data-scr="load">
+  <canvas id="stage" tabindex="-1" aria-label="게임 화면"></canvas>
+  <p id="loading">등에 뭐 붙었어..</p>
+
+  <header id="bar">
+    <button id="btn-exit" class="ic" aria-label="나가기"></button>
+    <button id="btn-name" data-ink="white" data-r="10"></button>
+    <div id="tag-score" class="stat"><span>붙임</span><b>0</b></div>
+    <div id="clock" role="timer" aria-label="남은 시간">0:50</div>
+    <div id="tag-back" class="stat"><span>내 등</span><b>모름</b></div>
+    <button id="coin-rice" class="coin" aria-label="밥풀"></button>
+    <button id="btn-roster" data-ink="white" data-r="10">명단</button>
+    <button id="btn-sound" class="ic" aria-label="소리 끄기"></button>
+    <button id="btn-set" class="ic" aria-label="설정"></button>
+  </header>
+
+  <button id="btn-flip"><em></em><span>등 보기</span></button>
+  <button id="btn-look" aria-label="뒤돌아보기"></button>
+
+  <nav id="panel" aria-label="메뉴">
+    <button id="btn-play" class="btn" data-ink="hi" data-lw="3.6"><b>조회 나가기</b><small>1분 · 몰래 붙이고 도망가기</small></button>
+    <button id="btn-friends" class="btn" data-ink="white"><b>친구랑</b><small>같은 반 되기</small></button>
+    <button id="btn-deco" class="tab"><canvas></canvas>꾸미기</button>
+    <button id="btn-book" class="tab"><canvas></canvas>스티커북</button>
+    <button id="btn-shop" class="tab"><canvas></canvas>문방구</button>
+  </nav>
+
+  <div id="deco-ui"><p>눌러서 붙이기 · 톡 치면 돌아감 · 밖으로 끌면 떼어짐</p><div id="strip"></div><button id="btn-deco-done" class="btn" data-ink="hi">다 꾸밈</button></div>
+
+  <div id="lobby-top"><button id="btn-klass" data-ink="white" hidden><span>반 암호</span><b></b><small>바꾸기</small></button><div class="step" data-k="0"><button aria-label="학년 내리기">−</button><b></b><button aria-label="학년 올리기">+</button></div><div class="step" data-k="1"><button aria-label="반 내리기">−</button><b></b><button aria-label="반 올리기">+</button></div></div>
+  <div id="lobby-ui"><p id="lobby-msg" role="status"></p><div class="row"><button id="btn-invite" class="btn" data-ink="white">친구 부르기</button><button id="btn-start" class="btn" data-ink="hi" data-lw="3.6">조회 시작</button></div></div>
+
+  <section id="result" aria-label="결과"></section>
+  <section id="page" aria-label="페이지"></section>
+  <div id="toast" role="status"></div>
+</main>
+<script src="js/device.js?v=1f26b6b758"></script>
+<script src="js/native.js?v=858c10f31b"></script>
+<script src="js/ink.js?v=669d29458f"></script>
+<script src="js/bao.js?v=26757532fa"></script>
+<script src="js/stickers.js?v=54dfe86ffd"></script>
+<script src="js/art.js?v=4e3c39bece"></script>
+<script src="js/sound.js?v=643f3b5adc"></script>
+<script src="js/engine.js?v=0ff5e17071"></script>
+<script src="js/view.js?v=77b187f6af"></script>
+<script src="js/store.js?v=06db90d2a5"></script>
+<script src="js/net.js?v=1316e2d205"></script>
+<script src="js/photo.js?v=66e9e40f20"></script>
+<script src="js/ui.js?v=853e9e5705"></script>
+<script src="js/scenes.js?v=20c047cc48"></script>
+<script src="js/shop.js?v=6cd3664d7e"></script>
+<script src="js/desk.js?v=4bdca5c4e5"></script>
+<script src="js/app.js?v=5e6d1b143f"></script>
+<script src="pwa.js?v=21fb7d7c91"></script>
+</body>
+</html>

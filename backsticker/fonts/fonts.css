@@ -1,0 +1,4 @@
+/* 글꼴 세 개 모두 SIL Open Font License 1.1. 같은 폴더의 *-OFL.txt 참고 */
+@font-face { font-family: Gaegu; font-weight: 700; font-display: block; src: url(Gaegu-Bold.woff2) format('woff2'); }
+@font-face { font-family: 'Black Han Sans'; font-weight: 400; font-display: block; src: url(BlackHanSans-Regular.woff2) format('woff2'); }
+@font-face { font-family: Jua; font-weight: 400; font-display: block; src: url(Jua-Regular.woff2) format('woff2'); }
