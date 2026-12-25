@@ -1,6 +1,6 @@
 /* 조회시간 화면 ----------------------------------------------------------
    규칙은 engine.js가 정하고, 여기서는 보여주고 만지게만 한다.
-   전부 똑같은 판다라서 누가 누군지 헷갈리면 끝이다. 그래서 늘 셋을 같은 방식으로 보여준다.
+   전부 똑같은 판다라서 누가 누군지 헷갈리면 끝이다. 그래서 저마다 머리에 다른 것을 얹고(Bao.propFor), 늘 셋을 같은 방식으로 보여준다.
      앞  앞사람의 등. 여기에 붙인다
      나  노란 테두리에 '나' 깃발. 앞 화면에서는 오른쪽 아래에 서 있고, 누르면 돌아본다
      뒤  내 등에 붙이는 사람. 돌아봤을 때만 보인다
@@ -196,7 +196,7 @@
       const talking = S.t < S.str.length * .12 + .2; Art.boss(c, bx, by, bs, { talk: talking && Math.sin(this.t * 22) > -.2, t: this.t, boil: this.boil, mad: S.k === 'flip' });
       const str = S.str.slice(0, Math.ceil(S.t * 14)); if (str) Art.bubble(c, str, Math.max(96, (W - 116) / 2 + 4), L.top + 27, { tail: [bx - 34, by - 78 * L.s], boil: this.boil, size: 21 });
       this.person(c, s);
-      if (V.line) Art.bubble(c, V.line, L.cx - 84 * L.s, L.gy - 312 * L.s, { size: 23, tail: V.turn > .5 ? [L.cx - 44 * L.s, L.gy - 262 * L.s] : null, boil: this.boil, fit: W });
+      if (V.line) { const up = Bao.tallFor(s), y = Math.max(L.top + 76, L.gy - (316 + up) * L.s); Art.bubble(c, V.line, L.cx - 84 * L.s, y, { size: 23, tail: V.turn > .5 ? [L.cx - 44 * L.s, Math.max(y + 32, L.gy - (262 + up) * L.s)] : null, boil: this.boil, fit: W }); } // 머리에 얹은 것을 가리지 않게 그 위에서 말한다
       if (f > .84) Art.bubble(c, '이제 얘가 앞사람', L.cx, L.gy - 62 * L.s, { size: 25, fill: HI, boil: this.boil, pop: ease.back((f - .84) / .05) });
     }
 
@@ -214,7 +214,7 @@
       const arm = !far && (caught || B.arm); kid(B, C.back, arm ? { armR: 'none' } : {});
       const yaw = far ? d : this.yaw * d, face = won ? 'smug' : me.look !== LOOK ? 'idle' : caught || me.lt > .6 ? 'stare' : 'hm';
       if (this.sw > 0 && this.sw < .62) this.swoosh(c, C);
-      if (all) put(C.me, me, { yaw, face, mark: caught || won ? 'none' : undefined, halo: 9, prop: 'me', on: q => { onBody(q, aside(V.deco, yaw, d), 1e9, t); onBody(q, aside(me.on.filter(k => k.z === 2), yaw, d), E.t, t); } });
+      if (all) put(C.me, me, { yaw, face, mark: caught || won ? 'none' : undefined, halo: 9, prop: 'me', wear: Bao.propFor(me), on: q => { onBody(q, aside(V.deco, yaw, d), 1e9, t); onBody(q, aside(me.on.filter(k => k.z === 2), yaw, d), E.t, t); } });
       if (arm) { // 내 등으로 뻗은 손
         const k = caught ? 1 : clamp(B.arm.z), y = caught ? -76 : clamp(B.arm.y, -226, -44), hx = lerp(C.back + d * 70 * z, C.me - d * (y < -130 ? 104 : 86) * z, k) + (caught ? Math.sin(t * 40) * 2 : 0), hy = gy + lerp(-92, y, k) * z, x0 = C.back + d * 34 * z, y0 = gy - 102 * z;
         Bao.noodle(p, x0, y0, hx - d * 16 * z, hy + 6 * z, { bend: -.12 * d, w: 25 * z, hs: 1.25 * z }); p.dot(x0, y0, 17 * z + 2); Stickers.draw(c, (caught ? this.bust?.id : B.arm.id) || 'babo', hx, hy, ST * 1.1 * z, -.12, { t });
@@ -224,7 +224,7 @@
       // 이름표 세 개는 늘 같은 줄에
       const ly = gy + 31 * Math.max(.8, z), max = Math.min(W / 3 - 8, Math.abs(C.me - C.back) - 5), pop = f > .36 ? ease.back((f - .38) / .08) : 1; this.badge(c, '뒤', B.name, C.back, ly, { max, pop }); this.badge(c, '나', me.name, C.me, ly, { max }); this.badge(c, '앞', far ? A.name : '', C.front, ly, { max, pop });
       if (far && !f) [[A, C.front, 0, .5], [B, C.back, 48, .9]].forEach(([s, x, up, at]) => { if (s.b && E.pt > at) Art.bubble(c, s.b.line, x, gy - 372 * z - up, { size: 20, boil, fit: W, tail: [x + d * 20 * z, gy - 292 * z], pop: ease.back((E.pt - at) / .16) }); });
-      else if (b.line && !far) Art.bubble(c, b.line, C.back + d * 92 * z, Math.max(top + 32, gy - 366 * z), { size: 26, tail: [C.back + d * 46 * z, gy - 268 * z], boil, fit: W });
+      else if (b.line && !far) Art.bubble(c, b.line, C.back + d * 92 * z, Math.max(top + 32, gy - (366 + Bao.tallFor(me) * .8) * z), { size: 26, tail: [C.back + d * 46 * z, gy - 268 * z], boil, fit: W });
       // 위아래 테두리와 까만 자막
       p.line([[-12, top + 1], [W * .32, top], [W * .7, top + 2], [W + 12, top]], { w: 3.6, step: 16 }); c.fillStyle = INK; c.fillRect(-20, ty, W + 40, H - ty + 40); p.line([[-12, ty], [W * .3, ty + 2], [W * .68, ty - 1], [W + 12, ty + 1]], { w: 5, step: 16 });
       const cap = far ? f ? f > .4 ? ['앞뒤가 바뀜!', HI] : 0 : ['앞사람 등에 몰래 붙이기', '#fff'] : won ? ['복수 완료 +2', HI] : caught ? ['이마를 톡!', HI, 1 + Math.sin(t * 12) * .06] : [this.note || (me.look ? '뒤돌아보는 중…' : '다시 앞으로'), '#fff'];
@@ -233,7 +233,7 @@
     // 앞 화면의 작은 내가 그대로 커지면서 옆 장면의 내가 된다(돌아올 때는 거꾸로). 눈이 나를 놓치지 않게
     grow(c, d, far, k) {
       const L = this.L, C = this.cam(d, far), my = this.eng.my, V = this.v[my.i], t = this.t, z = lerp(L.ms, C.z, k), yaw = far ? d : this.yaw * d;
-      c.save(); c.translate(lerp(L.mx, C.me, k), lerp(L.my, C.gy, k)); c.scale(z, z); Bao.draw(c, { halo: lerp(12, 9, k), prop: 'me', t: t + my.i * 1.7, boil: this.boil, seed: my.i * 5, lw: lerp(1.45, 1, k), mark: 'none', ...(k < .3 ? { view: 'back' } : { view: 'side', dir: d, yaw, on: q => onBody(q, aside(V.deco, yaw, d), 1e9, t) }) }); c.restore();
+      c.save(); c.translate(lerp(L.mx, C.me, k), lerp(L.my, C.gy, k)); c.scale(z, z); Bao.draw(c, { halo: lerp(12, 9, k), prop: 'me', wear: Bao.propFor(my), t: t + my.i * 1.7, boil: this.boil, seed: my.i * 5, lw: lerp(1.45, 1, k), mark: 'none', ...(k < .3 ? { view: 'back' } : { view: 'side', dir: d, yaw, on: q => onBody(q, aside(V.deco, yaw, d), 1e9, t) }) }); c.restore();
     }
     // 고개가 휙 돌아간 자국
     swoosh(c, { me, gy, z, d }) {
@@ -250,12 +250,12 @@
 
     // 앞 화면의 나. 앞사람 뒤에서 단추를 밟고 서 있다
     mini(c, here) {
-      const L = this.L, E = this.eng, my = E.my, t = this.t, boil = this.boil, z = L.ms, ch = E.live && !my.look ? E.chill : 0, hot = ch > .4, stun = my.stun > 0, sly = this.sly > 0 && !this.drag, p = new Pen(c, { seed: 23, boil }), x = L.mx + noise(t * 40, 2) * ch * 5, y = L.my + noise(t * 40, 6) * ch * 3, w = 47, h = 16;
+      const L = this.L, E = this.eng, my = E.my, t = this.t, boil = this.boil, z = L.ms, ch = E.live && !my.look ? E.chill : 0, hot = ch > .4, stun = my.stun > 0, sly = this.sly > 0 && !this.drag, p = new Pen(c, { seed: 23, boil }), tall = Bao.tallFor(my) * z, x = L.mx + noise(t * 40, 2) * ch * 5, y = L.my + noise(t * 40, 6) * ch * 3, w = 47, h = 16;
       p.shape([[L.mx - w, L.my + 2 - h + 14, 1], [L.mx + w, L.my + 1 - h + 14, 1], [L.mx + w + 1, L.my + h + 16, 1], [L.mx - w - 1, L.my + h + 17, 1]], { w: 3.4, fill: hot ? HI : '#fff', step: 10, loose: 1.2 }); Art.letter(c, '뒤돌기', L.mx, L.my + 17, 23, { edge: null });
       const up = s => [96 * s, -262 + Math.sin(t * 11 + s) * 5, .1], pose = stun ? { face: 'sob', mark: 'none', armL: up(-1), armR: up(1) } : sly ? { view: 'side', face: 'whistle' } : { view: 'back', mark: hot ? '!' : this.felt > .3 ? '…' : 'none', tilt: Math.sin(t * 1.6) * .16 };
-      if (!here) return; c.save(); c.translate(x, y); c.scale(z, z); Bao.draw(c, { prop: 'me', halo: hot ? 17 + Math.sin(t * 22) * 6 : 12, lw: 1.45, seed: E.me * 5, t, boil, on: stun ? q => onBody(q, this.v[my.i].deco, 1e9, t) : null, ...pose }); c.restore();
-      if (ch > .25 && this.tut?.c !== 1) { const q = new Pen(c, { seed: 3, boil: Math.floor(t * 14) }), { W, ty } = L; c.save(); c.globalAlpha = ch; Art.bubble(c, '쎄함…', L.mx - 92 + noise(t * 30, 4) * 3, L.my - 330 * z, { size: 25, boil, tail: [L.mx - 40 * z, L.my - 262 * z], fill: INK, ink: '#fff' }); for (const s of [-1, 1]) for (let i = 0; i < 4; i++) { const a = s < 0 ? 7 + i * 7 : W - 7 - i * 7, r = 60 + hash(i + s * 3) * 70, y = ty - (s < 0 ? 60 : 110); q.line([[a, y - r], [a + 4, y - r * .66], [a - 4, y - r * .33], [a, y]], { w: 2.6, taper: .2, step: 6 }); } c.restore(); }
-      if (sly) { c.save(); c.globalAlpha = Math.min(1, this.sly * 3); Art.bubble(c, '♪ 딴청 부리는 중', L.mx - 104, L.my - 318 * z, { size: 22, boil, tail: [L.mx - 20 * z, L.my - 268 * z] }); c.restore(); }
+      if (!here) return; c.save(); c.translate(x, y); c.scale(z, z); Bao.draw(c, { prop: 'me', wear: Bao.propFor(my), halo: hot ? 17 + Math.sin(t * 22) * 6 : 12, lw: 1.45, seed: E.me * 5, t, boil, on: stun ? q => onBody(q, this.v[my.i].deco, 1e9, t) : null, ...pose }); c.restore();
+      if (ch > .25 && this.tut?.c !== 1) { const q = new Pen(c, { seed: 3, boil: Math.floor(t * 14) }), { W, ty } = L; c.save(); c.globalAlpha = ch; Art.bubble(c, '쎄함…', L.mx - 92 + noise(t * 30, 4) * 3, L.my - 330 * z - tall, { size: 25, boil, tail: [L.mx - 40 * z, L.my - 262 * z], fill: INK, ink: '#fff' }); for (const s of [-1, 1]) for (let i = 0; i < 4; i++) { const a = s < 0 ? 7 + i * 7 : W - 7 - i * 7, r = 60 + hash(i + s * 3) * 70, y = ty - (s < 0 ? 60 : 110); q.line([[a, y - r], [a + 4, y - r * .66], [a - 4, y - r * .33], [a, y]], { w: 2.6, taper: .2, step: 6 }); } c.restore(); }
+      if (sly) { c.save(); c.globalAlpha = Math.min(1, this.sly * 3); Art.bubble(c, '♪ 딴청 부리는 중', L.mx - 104, L.my - 318 * z - tall, { size: 22, boil, tail: [L.mx - 20 * z, L.my - 268 * z] }); c.restore(); }
     }
 
     arm(c) {
@@ -297,7 +297,7 @@
     closeup(c) {
       const { W, H } = this.L, q = this.cut, k = q.t, z = Math.min(W / 390, H / 620), lay = ease.io(clamp((k - .6) / .3)), a = k > CUT - .12 ? Math.max(0, (CUT - k) / .12) : 1, s = lerp(lerp(2.5, 1.74, ease.out(k / .1)), 1.1, lay) * z, boil = Math.floor(this.t * 9);
       c.save(); c.globalAlpha = a; c.fillStyle = '#fff'; c.fillRect(-20, -20, W + 40, H + 40); if (lay < 1) { c.save(); c.globalAlpha = a * (1 - lay); Art.focus(c, W, H, W / 2, H * .55, Math.min(W * .62, H * .42), boil); c.restore(); }
-      c.save(); c.translate(W / 2 + noise(this.t * 30, 1) * 4 * Math.max(0, 1 - k * 2), lerp(H * .56 + 192 * s, H * .93, lay)); c.scale(s, s); Bao.draw(c, { face: lay > .4 ? 'sleep' : 'stare', mark: lay > .4 ? 'z' : 'none', prop: Bao.propFor(this.eng.seats[q.who]), lay, t: this.t, boil, on: x => onBody(x, this.eng.seats[q.who].on.filter(o => o.z === 2), 1e9, this.t) }); c.restore();
+      c.save(); c.translate(W / 2 + noise(this.t * 30, 1) * 4 * Math.max(0, 1 - k * 2), lerp(H * .56 + (192 + Bao.tallFor(this.eng.seats[q.who]) * .4) * s, H * .93, lay)); c.scale(s, s); Bao.draw(c, { face: lay > .4 ? 'sleep' : 'stare', mark: lay > .4 ? 'z' : 'none', prop: Bao.propFor(this.eng.seats[q.who]), lay, t: this.t, boil, on: x => onBody(x, this.eng.seats[q.who].on.filter(o => o.z === 2), 1e9, this.t) }); c.restore();
       if (lay < .5) Art.letter(c, q.line, W / 2, H * .15, Math.min(104, W * .25), { alpha: a, sw: .5, scale: ease.back((k - .06) / .12) * (1 - lay), rot: -.05 });
       else Art.letter(c, q.late, W / 2, H * .15, Math.min(54, W * .128), { alpha: a, scale: ease.back((lay - .5) / .4), rot: -.03 }); this.badge(c, '앞', this.eng.seats[q.who].name, W / 2, H * .15 + Math.min(104, W * .25) * .8, { size: 24 }); c.restore();
     }

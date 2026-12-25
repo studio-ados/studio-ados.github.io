@@ -53,8 +53,8 @@
   const yawX = (x, y, k) => y < -246 && Math.abs(x) > 50 ? x - k * 12 : clamp(x * (1 - THIN * Math.abs(k)) + k * YAW, -90, 90), unyawX = (x, k) => (x - k * YAW) / (1 - THIN * Math.abs(k)); // 얼굴 위의 점이 고개를 따라 가는 자리
 
   /* ---- 머리 위 기분 ---- 뒷모습에서도 보이는 유일한 신호. '!'가 뜨면 곧 돌아본다 */
-  function mark(p, m, t = 0, pop = 1, dx = 0) {
-    if (m === 'none') return; const c = p.c, w = 7; c.save(); c.translate(dx, TOP - 3); c.rotate(Math.sin(t * 2.1) * .07); c.scale(pop, pop);
+  function mark(p, m, t = 0, pop = 1, dx = 0, up = 0) {
+    if (m === 'none') return; const c = p.c, w = 7; c.save(); c.translate(dx, TOP - 3 - up); c.rotate(Math.sin(t * 2.1) * .07); c.scale(pop, pop);
     const L = (q, o) => p.line(q, { w, wob: .5, ...o }), dot = (x = 0) => p.dot(x, -7, 5.4, 5.4);
     switch (m) {
       case '!': dot(); L([[0, -22], [1, -38], [2, -59]], { w: 10.5 }); break;
@@ -181,7 +181,7 @@
      o: view front|back|side, dir(side에서 몸이 보는 쪽 1|-1), yaw(side에서 고개가 보는 쪽), halo(노란 테두리 굵기),
         face, mark(강제), pop, t, boil, lw, seed, ink, blink, tilt(고개 기울기 -1~1), lay(0~1 드러눕기),
         on(몸 위 스티커), onH(고개를 따라 도는 스티커), tag(이름표), acc boss|shop,
-        prop(머리에 얹은 것: PROP의 이름),
+        wear(머리에 얹은 것: PROP의 이름), prop(그 위에 하나 더. '나' 깃발이 여기 온다),
         armL/armR: [x, y, 휨, 뒤로 보내기, 손 크기] 또는 'none'(앞발 안 그림), holdL/holdR(그 손에 든 것), under(든 것을 앞발 밑에) */
   function draw(c, o = {}) {
     const p = new Crayon(c, { seed: 3 + (o.seed || 0), boil: o.boil || 0, lw: o.lw || 1, ink: o.ink || K }), t = o.t || 0, f = o.face || 'idle', back = o.view === 'back', side = o.view === 'side', d = o.dir || 1, yw = side ? o.yaw ?? d : 0, F = FACE[f] || FACE.idle, lay = clamp(o.lay || 0), BD = side ? d > 0 ? SB : mv(SB, 0, 0, -1) : BB;
@@ -201,7 +201,7 @@
       for (const s of [-1, 1]) { p.dot(44 * s, -18, 28, 20); p.dot(44 * s, -15, 10, 7.6, '#fff'); }
     }
     arms(false); }
-    turn(() => { p.k = 40; if (!lay) mark(p, o.mark || F.k || 'none', t, o.pop ?? 1, NUDGE[o.prop] ?? (o.prop ? 14 : 0)); ears(); p.k = 21.3; p.shape(HB, { gap: [[.4, .02]] }); if (!back) { p.k = 140; c.save(); c.translate(yw * YAW, 0); c.scale(1 - THIN * Math.abs(yw), 1); face(p, f, { t, blink: o.blink }); c.restore(); if (o.acc === 'boss') boss(p); if (o.acc === 'shop') hat(p); } if (PROP[o.prop]) { p.k = 420; c.save(); c.translate(-yw * 12, 0); PROP[o.prop](p, t, d); c.restore(); } });
+    turn(() => { p.k = 40; if (!lay) mark(p, o.mark || F.k || 'none', t, o.pop ?? 1, (o.wear && o.prop ? -20 * d : NUDGE[o.wear || o.prop] ?? (o.prop ? 14 : 0)) - (o.wear || o.prop ? yw * 12 : 0), (o.prop && TALL[o.wear]) ?? LIFT[o.wear || o.prop]); ears(); p.k = 21.3; p.shape(HB, { gap: [[.4, .02]] }); if (!back) { p.k = 140; c.save(); c.translate(yw * YAW, 0); c.scale(1 - THIN * Math.abs(yw), 1); face(p, f, { t, blink: o.blink }); c.restore(); if (o.acc === 'boss') boss(p); if (o.acc === 'shop') hat(p); } for (const k of [o.wear, o.prop]) if (PROP[k]) { const m = k === o.wear && o.prop && d < 0 ? -1 : 1; p.k = 420; c.save(); c.translate(-yw * 12, 0); c.scale(m, 1); PROP[k](p, t, d, yw * m); c.restore(); } }); // 깃발이 왼쪽에 꽂히면 얹은 것은 오른쪽 귀로
     o.on && o.on(c, p); if (o.onH) turn(() => o.onH(c, p));
     arms(true);
     if (o.tag) { // 옆구리 이름표
@@ -222,10 +222,20 @@
     rice: p => at(p, -50, -289, -.2, () => { p.shape([[0, -36], [12, -28], [37, 13], [30, 25], [-30, 25], [-37, 13], [-12, -28]], { w: 3.8, wob: .5 }); p.shape([[-13, 3, 1], [13, 3, 1], [13, 25, 1], [-13, 25, 1]], { fill: p.col, w: 3, wob: .3 }); }), // 삼각김밥
     sprout: (p, t) => at(p, -40, -268, Math.sin(t * 1.7) * .05 - .06, () => { p.line([[0, 4], [2, -14], [0, -28]], { w: 4.6, wob: .3 }); p.shape([[0, -27, 1], [-14, -48], [-38, -52], [-46, -44, 1], [-34, -27], [-16, -21]], { w: 3.8, wob: .4 }); p.shape([[0, -27, 1], [10, -50], [32, -58], [42, -52, 1], [34, -32], [16, -22]], { w: 3.8, wob: .4 }); }), // 새싹
     grad: (p, t) => at(p, -34, -290, -.16, () => { p.shape([[-28, 0, 1], [28, 0, 1], [27, 24], [0, 29], [-27, 24]], { fill: p.col, w: 3, wob: .3 }); const b = [[0, -21, 1], [56, -2, 1], [0, 17, 1], [-56, -2, 1]], q = Math.sin(t * 2.3) * 2; p.shape(b, { w: 8, wob: .4, color: '#fff' }); p.k -= 7.1; p.shape(b, { fill: p.col, w: 3, wob: .4 }); p.line([[0, -2], [38, 5], [44 + q, 30]], { w: 6.4, wob: .2, color: '#fff' }); p.k -= 7.1; p.line([[0, -2], [38, 5], [44 + q, 30]], { w: 3, wob: .2 }); p.dot(44 + q, 34, 4.6, 7); }), // 학사모
+    // 여기부터는 진짜 친구들 것. 로봇 것과도, 서로도 윤곽부터 다르게
+    bow: (p, t) => at(p, -62, -274, -.3 + Math.sin(t * 1.9) * .03, () => { for (const s of [-1, 1]) { p.shape([[0, -5, 1], [22 * s, -30], [54 * s, -38], [66 * s, -8], [57 * s, 24], [24 * s, 20], [0, 7, 1]], { w: 3.8, wob: .5 }); p.line([[17 * s, -4], [38 * s, -9]], { w: 3, wob: .3 }); p.line([[17 * s, 5], [33 * s, 9]], { w: 3, wob: .3 }); } p.dot(0, 1, 12, 14); }), // 리본
+    towel: p => { p.shape([[-92, -244, 1], [-70, -264], [-34, -283], [0, -287], [34, -283], [70, -264], [92, -244, 1], [84, -228, 1], [52, -240], [0, -252], [-52, -240], [-84, -228, 1]], { w: 3.8, wob: .5 }); p.line([[-66, -250], [-30, -266], [0, -269], [30, -266], [66, -250]], { w: 2.6, wob: .3 }); for (const s of [-1, 1]) at(p, 86 * s, -254, 0, () => { p.shape(blob(0, 0, 37, 34, { n: 2, m: 16 }), { w: 3.8, wob: .5 }); const q = []; for (let i = 0; i <= 16; i++) { const a = i / 16 * TAU * 1.6 + 1.2, k = 25 * (1 - i / 17.5); q.push([Math.cos(a) * k * s, Math.sin(a) * k * .92]); } p.line(q, { w: 3.2, wob: .3 }); }); }, // 찜질방 양머리
+    phones: (p, t, d, yw) => { const far = k => k > 0 ? 8 * k : 9 * k, X = s => s * (107 + far(s * yw)), l = X(-1), e = X(1), b = [[l + 3, -208], [l + 8, -246], [-74, -286], [-32, -299], [0, -301], [32, -299], [74, -286], [e - 8, -246], [e - 3, -208]]; p.line(b, { w: 17, wob: .4 }); p.k -= 7.1; p.line(b, { w: 8, wob: .4, color: '#fff' }); for (const s of [-1, 1]) { const k = s * yw, x = X(s), q = blob(x, -193, 19 * (k > 0 ? 1 - .4 * k : 1), 36, { n: 2.8, m: 16 }); p.shape(q, { w: 8, wob: .3, color: '#fff' }); p.k -= 7.1; p.shape(q, { fill: p.col, w: 3, wob: .3 }); p.line([[x + 5 * s, -212], [x + 7 * s, -194], [x + 5 * s, -176]], { w: 4, wob: .2, color: '#fff' }); } }, // 헤드폰. 고개를 돌리면 먼 쪽이 뒤로 숨는다
+    bucket: p => at(p, -36, -262, -.2, () => { const crown = [[-49, 2, 1], [-48, -26], [-40, -47], [-18, -56], [18, -56], [40, -47], [48, -26], [49, 2, 1]], brim = [[-49, -7, 1], [0, 1], [49, -7, 1], [64, 10], [73, 28], [58, 34], [0, 39], [-58, 34], [-73, 28], [-64, 10]]; for (const q of [crown, brim]) { p.shape(q, { w: 10, wob: .4, color: '#fff' }); p.k -= 7.1; p.shape(q, { fill: p.col, w: 3, wob: .4 }); } p.line([[-49, -6], [0, 2], [49, -6]], { w: 3.4, wob: .2, color: '#fff' }); for (const [y, x] of [[13, 58], [23, 62]]) p.line([[-x, y - 1], [0, y + 6], [x, y - 1]], { w: 2, wob: .2, color: '#fff' }); }), // 벙거지
+    flower: (p, t) => at(p, -68, -270, Math.sin(t * 1.5) * .07, () => { for (let i = 0; i < 6; i++) { const a = i / 6 * TAU - .3; p.shape(blob(Math.cos(a) * 28, Math.sin(a) * 28, 18, 18, { n: 2, m: 12 }), { w: 3.6, wob: .4 }); } p.dot(0, 0, 15, 15); }), // 꽃
+    shroom: (p, t) => at(p, -52, -268, Math.sin(t * 1.4) * .04 - .1, () => { p.shape([[-14, 6], [-11, -20], [-13, -34, 1], [13, -34, 1], [11, -20], [15, 6]], { w: 3.6, wob: .4 }); const q = [[-46, -30], [-44, -54], [-26, -74], [0, -80], [26, -74], [44, -54], [46, -30], [24, -24], [0, -22], [-24, -24]]; p.shape(q, { w: 9, wob: .4, color: '#fff' }); p.k -= 7.1; p.shape(q, { fill: p.col, w: 3, wob: .4 }); for (const [x, y, k] of [[-24, -48, 8], [2, -62, 7], [25, -46, 8.5], [1, -38, 5.5]]) p.dot(x, y, k, k * .9, '#fff'); }), // 버섯
+    fish: p => at(p, -50, -293, -.12, () => { p.shape([[-58, 2], [-40, -25], [-6, -31], [26, -18], [40, -7], [64, -27, 1], [59, 0], [66, 24, 1], [40, 8], [24, 19], [-8, 28], [-42, 23]], { w: 3.8, wob: .5 }); p.dot(-37, -7, 4.8, 5.6); p.line([[-21, -21], [-14, 0], [-22, 19]], { w: 3, wob: .2 }); for (const [x, y] of [[-6, -15], [10, -10], [-6, 0], [11, 5], [-5, 14]]) p.line([[x - 4, y - 6], [x + 4, y - 3], [x + 4, y + 3], [x - 4, y + 6]], { w: 2.6, wob: .15 }); p.line([[-55, 9], [-46, 7]], { w: 2.8, wob: .1 }); }), // 붕어빵
+    orange: (p, t) => at(p, -50, -297, Math.sin(t * 1.3) * .04, () => { p.shape(blob(0, 0, 38, 31, { n: 2.1, m: 18 }), { w: 3.8, wob: .5 }); p.shape([[1, -27, 1], [12, -47], [38, -55, 1], [32, -34], [16, -25]], { fill: p.col, w: 3, wob: .3 }); for (const [x, y] of [[-17, 4], [-5, 14], [12, 9], [21, -4]]) p.dot(x, y, 2.6); }), // 귤
     me: (p, t, d) => at(p, 36 * d, -268, d * .1 + Math.sin(t * 2.2) * .04, () => { const w = Math.sin(t * 4) * 2; p.line([[0, 6], [0, -30], [d, -66]], { w: 5, wob: .3 }); p.shape([[d, -68, 1], [30 * d, -66 + w], [62 * d, -70, 1], [60 * d, -34], [63 * d, -22, 1], [30 * d, -20 - w], [d, -24, 1]], { fill: HI, wob: .4 }); p.text('나', 31 * d, -43, 40); }), // '나' 깃발. 늘 앞쪽에 꽂는다: 고개는 반대쪽으로 돌아가니까
   };
-  const NUDGE = { hair: 34, pencil: 0, cap: 40, feeler: 0, grad: 46, me: -26 }; // 소품이 넓으면 기분 표시가 더 비킨다
-  const PROPS = { 지각바오: 'hair', 반장바오: 'pencil', 졸린바오: 'cap', 눈치바오: 'feeler', 급식바오: 'rice', 전학바오: 'sprout', 엄친바오: 'grad' }, propOf = name => PROPS[name], propFor = q => q && q.kind === 'bot' ? PROPS[q.name] : undefined; // 친구가 '급식바오'라고 이름 지어도 소품은 로봇에게만
+  const NUDGE = { hair: 34, pencil: 0, cap: 40, feeler: 0, grad: 46, me: -26, bow: 36, towel: 0, phones: 0, bucket: 54, flower: 14, shroom: 24, fish: 44, orange: 24 }, LIFT = { towel: 12, phones: 32 }, TALL = { bow: 48, towel: 16, phones: 34, bucket: 54, flower: 44, shroom: 76, fish: 50, orange: 76, hair: 12, cap: 40, feeler: 30, rice: 46, sprout: 40, grad: 40 }; // 소품이 넓으면 기분 표시가 옆으로, 가운데를 덮으면 위로 비킨다. TALL은 얹은 것의 키. 깃발까지 꽂은 나(옆이 막힘)와 말풍선은 이만큼 위로 올라간다
+  const HATS = ['bow', 'towel', 'phones', 'bucket', 'flower', 'shroom', 'fish', 'orange'];
+  const PROPS = { 지각바오: 'hair', 반장바오: 'pencil', 졸린바오: 'cap', 눈치바오: 'feeler', 급식바오: 'rice', 전학바오: 'sprout', 엄친바오: 'grad' }, propOf = name => PROPS[name], propFor = q => q ? q.hat || (q.kind === 'bot' ? PROPS[q.name] : undefined) : undefined, tallFor = q => TALL[propFor(q)] || 0; // 친구는 나눠 받은 것(hat), 로봇은 이름에 딸린 것. 친구가 '급식바오'라고 이름 지어도 삼각김밥은 로봇에게만
 
   /* ---- 어른 바오들 ---- */
   const tie = p => { p.shape([[-7, -106], [7, -106], [12, -58], [0, -44, 1], [-12, -58]], { fill: p.col, w: 3 }); };
@@ -240,7 +250,7 @@
   }
 
   // 얼굴 아이콘. size가 머리 폭쯤 된다
-  function icon(c, size, o = {}) { const k = size / 226; c.save(); c.scale(k, k); c.translate(0, 190); c.beginPath(); c.rect(-113, -350, 226, 236); c.clip(); draw(c, { lw: 1.6, ...o, head: 1, armL: 'none', armR: 'none' }); c.restore(); }
+  function icon(c, size, o = {}) { const k = size / 226; c.save(); c.scale(k, k); c.translate(0, 190); c.beginPath(); c.rect(-130, -364, 260, 250); c.clip(); draw(c, { lw: 1.6, ...o, head: 1, armL: 'none', armR: 'none' }); c.restore(); }
 
   // 점이 몸 위에 있나? 'head' | 'back' | null. 귀에 붙여도 뒤통수로 쳐준다
   function hit(x, y, m = 1) {
@@ -255,5 +265,5 @@
   // 앞모습 꾸미기 자리: 이마, 배, 볼, 귀. 눈은 가리지 않는다
   const SPOTS = [[0, -248], [2, -62], [-84, -150], [84, -152], [-68, -264], [68, -262]];
 
-  window.Bao = { SPOTS, propOf, propFor, draw, icon, face, mark, noodle, hand, paw, hit, untilt, yawX, unyawX, snap, sweat, FACE, HEAD, TORSO, PIVOT, TOP, Crayon };
+  window.Bao = { SPOTS, HATS, propOf, propFor, tallFor, draw, icon, face, mark, noodle, hand, paw, hit, untilt, yawX, unyawX, snap, sweat, FACE, HEAD, TORSO, PIVOT, TOP, Crayon };
 })();

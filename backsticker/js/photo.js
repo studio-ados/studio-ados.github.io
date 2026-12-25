@@ -15,9 +15,9 @@
     const guy = (x, y, s, o, list = [], front = false) => { c.save(); c.translate(x, y); c.scale(s, s); Bao.draw(c, { lw: s < 1 ? 1.25 : 1, t: .35, view: front ? 'front' : 'back', on: q => { if (front) onBody(q, o.deco || []); onBody(q, list.filter(k => (k.z === 2) === front), 1e9, 1.2); }, ...o }); c.restore(); };
     const cap = (str, w, h, size = 44) => { c.fillStyle = 'rgba(255,255,255,.92)'; const tw = Math.min(w - 30, Art.width(c, str, size) + 40); c.fillRect((w - tw) / 2, h - 82, tw, 62); Art.letter(c, str, w / 2, h - 50, size, { edge: null }); };
     const me = R.me, front = R.by(R.front), hogu = R.hogu;
-    cut(0, (w, h) => { guy(w / 2, h - 118, 1.5, { face: 'idle', deco }, [], true); cap('조회 전. 아직 평화로움', w, h, 40); });
+    cut(0, (w, h) => { guy(w / 2, h - 118, 1.5, { face: 'idle', deco, prop: Bao.propFor(me) }, [], true); cap('조회 전. 아직 평화로움', w, h, 40); });
     cut(1, (w, h) => { guy(w * .5, h - 96, 1.62, { mark: front.on.length ? '…' : 'z', tag: front.name, prop: Bao.propFor(front) }, front.on); const p = new Ink.Pen(c, { seed: 6, lw: 1.4 }); Bao.noodle(p, w * .95, h + 40, w * .66, h * .56, { bend: -.1, w: 38, hs: 2 }); cap('범행 현장', w, h); });
-    cut(2, (w, h) => { if (R.caughtBy != null) { Art.focus(c, w, h, w / 2, h * .5, w * .5, 2, 60); guy(w / 2, h * .47 + 420, 2.12, { face: 'stare', mark: 'none', prop: Bao.propFor(R.by(R.caughtBy)) }, R.by(R.caughtBy).on, true); cap(`${R.by(R.caughtBy).name}한테 걸림`, w, h); } else { guy(w / 2 - 4, h - 112, 1.5, { face: 'lie', deco }, me.on, true); cap('끝까지 딴청', w, h); } });
+    cut(2, (w, h) => { if (R.caughtBy != null) { Art.focus(c, w, h, w / 2, h * .5, w * .5, 2, 60); guy(w / 2, h * .47 + 420, 2.12, { face: 'stare', mark: 'none', prop: Bao.propFor(R.by(R.caughtBy)) }, R.by(R.caughtBy).on, true); cap(`${R.by(R.caughtBy).name}한테 걸림`, w, h); } else { guy(w / 2 - 4, h - 112, 1.5, { face: 'lie', deco, prop: Bao.propFor(me) }, me.on, true); cap('끝까지 딴청', w, h); } });
     cut(3, (w, h) => { guy(w / 2, h - 96, 1.62, { mark: 'ㅠ', tag: hogu.name, prop: Bao.propFor(hogu) }, hogu.on); cap(`오늘의 호구바오 ${hogu.minus}장`, w, h, 40); });
     const y = M * 2 + ch * 2 + G; c.fillStyle = F.fg; Art.letter(c, '등에 뭐 붙었어..', W / 2, y + 60, 92, { color: F.fg, edge: null });
     const d = `${date.getFullYear()}.${String(date.getMonth() + 1).padStart(2, '0')}.${String(date.getDate()).padStart(2, '0')}`;

@@ -162,7 +162,7 @@
 
     /* ---- 결산 ---- */
     result() {
-      const R = this.seats.map(s => ({ i: s.i, name: s.name, kind: s.kind, plus: s.pts, minus: s.on.length, total: s.pts - s.on.length, on: s.on, bust: s.bust, oops: s.oops }));
+      const R = this.seats.map(s => ({ i: s.i, name: s.name, kind: s.kind, hat: s.hat, plus: s.pts, minus: s.on.length, total: s.pts - s.on.length, on: s.on, bust: s.bust, oops: s.oops }));
       const rank = [...R].sort((a, b) => b.total - a.total || a.minus - b.minus || b.plus - a.plus || a.i - b.i); rank.forEach((r, k) => r.rank = k + 1);
       const most = [...R].sort((a, b) => b.minus - a.minus || a.total - b.total)[0];
       return { rows: rank, king: rank[0], hogu: most, me: R[this.me], by: i => R[i] };

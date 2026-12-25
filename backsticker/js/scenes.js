@@ -67,18 +67,18 @@
   /* ---- 대기실: 같은 반에 모인 사람들. 기다리면서도 붙일 수 있다 ---- */
   class Lobby {
     constructor(app) { this.app = app; this.t = 0; this.fx = {}; this.on = {}; this.seen = {}; this.mine = []; this.n = 0; }
-    layout(W, H, dpr, top, bot) { const h = (H - bot - top) / 2; this.L = { W, H, top, cw: W / 2, ch: h, s: Math.min((h - 34) / 330, W / 2 / 262) }; }
+    layout(W, H, dpr, top, bot) { const h = (H - bot - top) / 2; this.L = { W, H, top, cw: W / 2, ch: h, s: Math.min((h - 34) / 356, W / 2 / 276) }; } // 머리에 얹은 것까지 들어가게
     cell(i) { const L = this.L; return [L.cw * (i % 2 + .5), L.top + L.ch * (Math.floor(i / 2) + 1) - 30]; }
     who() { return this.app.crew(); }
     hear(list) { for (const p of list) { const top = this.seen[p.peer] || 0; let m = top; for (const e of Array.isArray(p.presence.lb) ? p.presence.lb : []) { if (!Array.isArray(e) || !(e[0] > top)) continue; m = Math.max(m, e[0]); if (this.seen[p.peer] === undefined && this.t < .5) continue; this.put(e[1], Store.idOf(e[2]), clamp(+e[3] || 0, -90, 90), clamp(+e[4] || 0, -250, -30), +e[5] || 0, p.sameTab); } this.seen[p.peer] = m; } }
     put(peer, id, x, y, r, local) { const a = this.on[peer] ||= []; a.push({ id, x, y, r, t: this.t }); if (a.length > 24) a.shift(); this.fx[peer] = { sq: 1, face: peer === Net.me ? 'shock' : pick(['ouch', 'shock', 'angry', 'cry']), ft: 1.1 }; Snd.play(local ? 'stick' : 'slap'); }
-    down(x, y) { const L = this.L, P = this.who(); for (let i = 0; i < 4; i++) { const [cx, cy] = this.cell(i), bx = (x - cx) / L.s, by = (y - cy) / L.s; if (!P[i] || Math.abs(bx) > 100 || by < -300 || by > 10) continue; if (P[i].me) { this.fx[P[i].peer] = { sq: 1, face: 'tongue', ft: 1 }; Snd.play('boing'); return; } const id = pick(Store.deck()), r = +rnd(-.35, .35).toFixed(2), [X, Y] = Bao.snap(bx, by); this.mine.push([++this.n, P[i].peer, id, X, Y, r]); this.mine = this.mine.slice(-8); this.seen[Net.me] = this.n; Net.set({ lb: this.mine }); this.put(P[i].peer, id, X, Y, r, true); return; } }
+    down(x, y) { const L = this.L, P = this.who(); for (let i = 0; i < 4; i++) { const [cx, cy] = this.cell(i), bx = (x - cx) / L.s, by = (y - cy) / L.s; if (!P[i] || Math.abs(bx) > 100 || by < -300 || by > 10) continue; if (P[i].me) { this.fx[P[i].peer] = { sq: 1, face: 'tongue', ft: 1 }; this.app.swap(); Snd.play('boing'); return; } const id = pick(Store.deck()), r = +rnd(-.35, .35).toFixed(2), [X, Y] = Bao.snap(bx, by); this.mine.push([++this.n, P[i].peer, id, X, Y, r]); this.mine = this.mine.slice(-8); this.seen[Net.me] = this.n; Net.set({ lb: this.mine }); this.put(P[i].peer, id, X, Y, r, true); return; } }
     move() {} up() {}
     step(dt) { this.t += dt; for (const k in this.fx) { const f = this.fx[k]; f.sq = Math.max(0, f.sq - dt * 4); f.ft -= dt; } }
     frame(c) {
       const L = this.L, t = this.t, boil = Math.floor(t * 7), P = this.who(); c.clearRect(0, 0, L.W, L.H);
       for (let i = 0; i < 4; i++) { const [x, y] = this.cell(i), q = P[i], f = q && this.fx[q.peer] || { sq: 0, ft: 0 }; c.save(); c.translate(x, y); c.scale(L.s * (1 + f.sq * .06), L.s * (1 - f.sq * .08));
-        if (q) { Bao.draw(c, { face: f.ft > 0 ? f.face : q.busy ? 'sleep' : 'idle', t: t + i * 1.9, boil, seed: i * 5, lw: 1.35, blink: (t + i) % 3.9 < .12, ...(q.me ? { halo: 10, prop: 'me' } : {}), on: z => { onBody(z, decoOf(q.deco).map(k => ({ ...k, id: Store.idOf(k.id) })), 1e9, t); onBody(z, this.on[q.peer] || [], t, t); } }); }
+        if (q) { Bao.draw(c, { face: f.ft > 0 ? f.face : q.busy ? 'sleep' : 'idle', t: t + i * 1.9, boil, seed: i * 5, lw: 1.35, blink: (t + i) % 3.9 < .12, wear: q.hat, ...(q.me ? { halo: 10, prop: 'me' } : {}), on: z => { onBody(z, decoOf(q.deco).map(k => ({ ...k, id: Store.idOf(k.id) })), 1e9, t); onBody(z, this.on[q.peer] || [], t, t); } }); }
         else Bao.draw(c, { face: 'sleep', mark: 'none', t: 0, boil: 0, seed: i * 5, lw: 1.5, ink: '#dcdce2' });
         c.restore(); Art.letter(c, q ? q.nick + (q.me ? ' (나)' : '') : '빈자리', x, y + 18, 21, { color: q ? INK : '#8b8b94' }); }
     }
@@ -100,7 +100,7 @@
     frame(c) {
       const A = this.A, B = this.B, k = ease.io(this.k), t = this.t, boil = Math.floor(t * 7); this.L = { ...A, gy: lerp(A.gy, B.gy, k), s: lerp(A.s, B.s, k), cx: lerp(A.cx, B.cx, k) }; const L = this.L; c.clearRect(0, 0, A.W, A.H);
       if (this.done && this.R.me.rank === 1) Art.focus(c, A.W, A.H, L.cx, L.gy - 130 * L.s, 215 * L.s, boil, 44, '#d8d8de');
-      this.body(c, (q, back) => { if (back) onBody(q, this.list.slice(0, this.n), t, t); else { onBody(q, this.deco, 1e9, t); onBody(q, this.faceOn, 1e9, t); } }, this.done && this.who ? { tag: this.back ? this.who.name : null, mark: 'none', prop: Bao.propFor(this.who) } : {});
+      this.body(c, (q, back) => { if (back) onBody(q, this.list.slice(0, this.n), t, t); else { onBody(q, this.deco, 1e9, t); onBody(q, this.faceOn, 1e9, t); } }, this.done && this.who ? { tag: this.back ? this.who.name : null, mark: 'none', prop: Bao.propFor(this.who) } : { prop: Bao.propFor(this.R.me) });
       if (this.done && this.who && this.back) Art.letter(c, `${this.list.length}장`, A.W * .84, L.gy - 250 * L.s, 44, { rot: .08, scale: 1 + this.sq * .3 });
       if (!this.done) { Art.letter(c, this.back ? '내 등에…' : '내 등 공개', A.W / 2, 66, 44, { rot: -.02 }); if (this.back) Art.letter(c, `${this.n}장`, Math.min(A.W * .8, A.W - 26 - Art.width(c, `${this.n}장`, 66) / 2), 128, 66, { rot: .08, scale: 1 + this.sq * .3 }); }
     }

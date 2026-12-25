@@ -18,8 +18,8 @@
   function block(q) { Store.mute(q.k, q.n); App.crewUI(); }
   function roster() {
     const here = new Set(Net.list.filter(p => !p.sameTab).map(key)), all = [...met.values()].filter(q => !Store.muted(q.k)).sort((a, b) => here.has(b.k) - here.has(a.k) || b.t - a.t).slice(0, 12);
-    const face = () => { const cv = h('canvas'), c = fit(cv, 36, 36); c.translate(18, 21); Bao.icon(c, 33, { face: 'idle', mark: 'none', lw: 1.5 }); return cv; };
-    sheet([h('h2', {}, '우리 반 명단'), all.length ? h('div.list', {}, all.map(q => h('div.mate', { 'data-k': q.k }, face(), h('span', {}, q.n, !here.has(q.k) && h('small', {}, '나감')), btn('차단', () => { block(q); roster(); toast('차단함. 설정에서 풀 수 있어요'); }), Device.report && btn('신고', () => report(q))))) : h('p.sub', {}, '아직 만난 친구가 없어요.'),
+    const on = App.hats(), face = q => { const cv = h('canvas'), c = fit(cv, 36, 36), p = Net.list.find(p => !p.sameTab && key(p) === q.k); c.translate(18, 24); Bao.icon(c, 32, { face: 'idle', mark: 'none', lw: 1.5, wear: p && on.get(p.peer) }); return cv; };
+    sheet([h('h2', {}, '우리 반 명단'), all.length ? h('div.list', {}, all.map(q => h('div.mate', { 'data-k': q.k }, face(q), h('span', {}, q.n, !here.has(q.k) && h('small', {}, '나감')), btn('차단', () => { block(q); roster(); toast('차단함. 설정에서 풀 수 있어요'); }), Device.report && btn('신고', () => report(q))))) : h('p.sub', {}, '아직 만난 친구가 없어요.'),
       h('p.tiny', { style: 'text-wrap:balance' }, `차단하면 그 친구가 안 보이고, 그 친구가 시작한 조회에도 안 들어가요.${Device.link ? ' 새 반을 만들면 따라올 수도 없어요.' : ''}`)], { label: '우리 반 명단', ...mid });
   }
   const WHY = ['욕이나 불쾌한 말', '개인정보를 적음', '그만하라는데 계속함', '그 밖에'];

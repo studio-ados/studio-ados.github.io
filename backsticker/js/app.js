@@ -98,7 +98,7 @@
   }
   App.play = () => {
     const S = Store.s, first = S.games === 0, ids = first ? [4, 0, 5] : mix([0, 1, 2, 3, 4, 5, 6]).slice(0, 3); // 첫 판은 급식바오 뒤, 전학바오 앞
-    begin({ seats: [{ kind: 'me', name: S.nick || '나', deco: S.deco }, ...ids.map(b => ({ kind: 'bot', bot: b, name: Engine.BOTS[b].name, deco: botDeco() }))], me: 0, ease: Store.ease(), pool: botPool() }, first);
+    begin({ seats: [{ kind: 'me', name: S.nick || '나', deco: S.deco, hat: Net.room ? mine() : '' }, ...ids.map(b => ({ kind: 'bot', bot: b, name: Engine.BOTS[b].name, deco: botDeco() }))], me: 0, ease: Store.ease(), pool: botPool() }, first);
   };
   function leave() {
     if (App.scr === 'match') { sheet([h('h2', {}, '조퇴할까?'), h('p.sub', {}, match ? '나가면 내 자리는 로봇이 대신 서 있어요.' : '이번 판 점수는 없던 일이 돼요.'), h('div.row', {}, btn('나갈래', () => { if (match) { match = null; toLobby(); } else App.home(); }), btn('계속 서 있기', () => close(), 'hi'))], { label: '나가기', cls: 'mid' }); return; }
@@ -124,7 +124,7 @@
   };
   App.resultSheet = r => {
     if (App.scr !== 'result') return; const box = $('result'), me = r.me, head = me.rank === 1 ? h('h2', {}, h('em', {}, '왕바오')) : r.hogu.i === me.i ? h('h2', {}, h('em', {}, '호구바오'), ` ${me.rank}등`) : h('h2', {}, `${me.rank}등`);
-    const icon = q => { const cv = h('canvas'), c = fit(cv, 36, 36); c.translate(18, 21); Bao.icon(c, 33, { face: q.rank === 1 ? 'smug' : q.i === r.hogu.i ? 'cry' : q.rank === 2 ? 'hm' : 'idle', mark: 'none', lw: 1.5, prop: Bao.propFor(q) }); return cv; };
+    const icon = q => { const cv = h('canvas'), c = fit(cv, 36, 36); c.translate(18, 24); Bao.icon(c, 32, { face: q.rank === 1 ? 'smug' : q.i === r.hogu.i ? 'cry' : q.rank === 2 ? 'hm' : 'idle', mark: 'none', lw: 1.5, prop: Bao.propFor(q) }); return cv; };
     const got = h('div.got', {}, h('i', { icon: 'rice' }), h('b', {}, `+${r.rice}`), r.best && h('span', {}, '최고 기록!'), r.multi && Desk.met.size > 0 && btn('신고 · 차단', () => Desk.roster(), 'white', { id: 'btn-roster2' }));
     box.replaceChildren(h('div.top', {}, head, h('span', {}, '이름 누르면 등 보기')), h('p.why', {}, WHY[me.rank](r)), ...r.rows.map(q => h('button.rank' + (q.i === me.i ? '.me' : ''), { 'aria-label': `${q.rank}등 ${q.name} ${q.total}점, 등 보기`, 'data-i': q.i, onclick: () => { scene.peek?.(q.i); box.querySelectorAll('.rank').forEach(e => e.setAttribute('aria-pressed', String(+e.dataset.i === scene.who?.i))); } }, h('b', {}, String(q.rank)), icon(q), h('span.n', {}, q.name), h('span.d', {}, `붙임 ${q.plus} · 붙음 ${q.minus}`), h('b.s', {}, String(q.total)))), got,
       h('div.row', {}, btn('등짝네컷', () => photo(r), 'white', { id: 'btn-photo' }), btn(r.multi ? '교실로' : '한 판 더', () => r.multi ? toLobby() : App.play(), 'hi', { id: 'btn-again' }), btn('집에', () => App.home(1), 'white', { id: 'btn-home' })));
@@ -167,29 +167,36 @@
     if (!Store.s.vow) return Desk.vow(invited); if (!Store.s.nick) return naming(invited); if (Store.s.games) return toLobby();
     sheet([h('h2', {}, '초대받았음'), h('p.sub', {}, '처음이면 혼자 한 판 해보고 가도 돼요. 1분이면 끝나요.'), h('div.row', {}, btn('바로 들어가기', toLobby, 'white', { id: 'btn-go-now' }), btn('연습 먼저', () => { visit = true; App.play(); }, 'hi', { id: 'btn-go-try' }))], { label: '초대받았음', cls: 'mid' });
   }
-  const hello = () => ({ v: 1, u: Store.uid(), n: Store.s.nick || '이따바오', c: Store.s.deco.slice(0, 6), b: null, h: null, m: null, lb: [] });
+  /* 머리에 얹은 것: 전부 똑같은 판다라서, 같은 반에서는 저마다 다른 것을 하나씩 얹는다.
+     먼저 들어온 사람부터 고른 것을 쓰고, 겹치면 남은 것 중 다음 것. 폰마다 따로 셈해도 같은 답이 나온다 */
+  const HATS = Bao.HATS, free = (k, used) => { let i = Math.max(0, HATS.indexOf(k)); while (used.has(HATS[i]) && used.size < HATS.length) i = (i + 1) % HATS.length; used.add(HATS[i]); return HATS[i]; };
+  let wear = ''; const mine = () => { if (!HATS.includes(Store.s.hat)) { Store.s.hat = pick(HATS); Store.save(true); } return wear ||= Store.s.hat; };
+  App.hats = () => { const used = new Set(), at = p => +p.presence.j || 0; return new Map([...Net.list].sort((a, b) => at(a) - at(b) || (a.peer < b.peer ? -1 : 1)).map(p => [p.peer, free(p.sameTab ? mine() : p.presence.w, used)])); };
+  App.swap = () => { const used = new Set(App.hats().values()); used.delete(mine()); let i = HATS.indexOf(wear); do i = (i + 1) % HATS.length; while (used.has(HATS[i])); wear = Store.s.hat = HATS[i]; Store.save(); Net.set({ w: wear }); }; // 교실에서 나를 톡: 남이 안 쓰는 다음 것
+  const settle = () => { const me = Net.list.find(p => p.sameTab); if (!me) return; wear = App.hats().get(me.peer); if (me.presence.w !== wear) Net.set({ w: wear }); }; // 겹쳐서 바뀐 것은 이번 교실 동안 그대로 쓴다
+  const hello = () => ({ v: 1, u: Store.uid(), n: Store.s.nick || '이따바오', w: mine(), c: Store.s.deco.slice(0, 6), b: null, h: null, m: null, lb: [] });
   function toLobby() {
     match = eng = null; visit = false; close(true); const same = Net.room && Net.name === where(); go('lobby', new Scenes.Lobby(App)); Snd.duck(false); Snd.bgm('home'); room(); if (same) { Net.set(hello()); scene.hear(Desk.seen()); } else enter(); crewUI();
   }
   const room = () => { $('btn-klass').querySelector('b').textContent = Store.s.klass; document.querySelectorAll('#lobby-top .step').forEach((e, i) => e.querySelector('b').textContent = Store.s.room[i] + (i ? '반' : '학년')); };
-  function enter() { if (scene.on) { scene.on = {}; scene.seen = {}; scene.mine = []; } Net.enter(where(), hello()); Device.gate?.(Store.uid()).then(ok => { if (ok === false && (App.scr === 'lobby' || match)) { App.home(); Desk.barred(); } }); }
+  function enter() { if (scene.on) { scene.on = {}; scene.seen = {}; scene.mine = []; } wear = ''; Net.enter(where(), hello()); Device.gate?.(Store.uid()).then(ok => { if (ok === false && (App.scr === 'lobby' || match)) { App.home(); Desk.barred(); } }); }
   let et = 0; document.querySelectorAll('#lobby-top .step').forEach((e, i) => e.querySelectorAll('button').forEach((q, d) => q.addEventListener('click', () => { const S = Store.s, n = i ? 20 : 6; S.room[i] = (S.room[i] - 1 + (d ? 1 : n - 1)) % n + 1; Snd.play('tap'); room(); Store.save(true); clearTimeout(et); et = setTimeout(() => { if (App.scr === 'lobby') enter(); }, 450); })));
   App.crew = () => {
-    const S = Store.s, me = { peer: Net.me || 'me', me: true, nick: S.nick || '나', deco: S.deco, j: 0 };
-    const L = Desk.seen().map(p => ({ peer: p.peer, me: p.sameTab, nick: Store.nickOf(p.presence.n), deco: p.presence.c, busy: !!p.presence.b, j: +p.presence.j || 0 })).sort((a, b) => a.busy - b.busy || a.j - b.j || (a.peer < b.peer ? -1 : 1)); if (!L.some(q => q.me)) L.push(me);
+    const S = Store.s, H = App.hats(), me = { peer: Net.me || 'me', me: true, nick: S.nick || '나', deco: S.deco, hat: mine(), j: 0 };
+    const L = Desk.seen().map(p => ({ peer: p.peer, me: p.sameTab, nick: Store.nickOf(p.presence.n), deco: p.presence.c, hat: H.get(p.peer), busy: !!p.presence.b, j: +p.presence.j || 0 })).sort((a, b) => a.busy - b.busy || a.j - b.j || (a.peer < b.peer ? -1 : 1)); if (!L.some(q => q.me)) L.push(me);
     const four = L.slice(0, 4); if (!four.some(q => q.me)) four[3] = L.find(q => q.me); return four;
   };
   App.crewUI = crewUI; function crewUI() {
     if (App.scr !== 'lobby') return; const crew = App.crew(), n = crew.filter(q => !q.busy).length, more = Desk.seen().filter(p => !p.presence.b).length - 4, st = Net.state, [a, b] = Store.s.room, msg = $('lobby-msg');
-    const cut = LINK && navigator.onLine === false; msg.textContent = cut && st !== 'in' ? '인터넷이 끊겼어요. 이어지면 바로 들어가요' : st === 'wait' || st === 'off' ? '교실 문 여는 중…' : st === 'slow' ? '문이 뻑뻑함. 조금만 더…' : st === 'no' ? (Device.stale ? '새 버전으로 바꿔야 친구랑 할 수 있어요. 혼자서는 바로 시작.' : LINK ? '지금은 친구랑 하기가 안 돼요. 혼자서는 바로 시작.' : '친구랑 하려면 “기여자”로 초대받아야 해요. 혼자서는 바로 시작.') : !Net.live ? '연결이 끊겨서 다시 잇는 중…' : n < 2 && crew.length > 1 ? '친구는 조회 중. 끝나면 여기로 와요' : n < 2 ? LINK ? '아직 나뿐. 친구를 부르거나 암호를 알려주기' : (Net.others[0] ? `아직 나뿐. 지금 ${Net.others[0][0].slice(1).replace('-', '학년 ')}반에 ${Net.others[0][1]}명 있음` : `아직 나뿐. 친구를 “기여자”로 초대하고 “${a}학년 ${b}반으로 와” 하기`) : more > 0 ? `${more}명은 다음 판에` : '심심하면 친구를 톡. 바로 붙음';
+    const cut = LINK && navigator.onLine === false; msg.textContent = cut && st !== 'in' ? '인터넷이 끊겼어요. 이어지면 바로 들어가요' : st === 'wait' || st === 'off' ? '교실 문 여는 중…' : st === 'slow' ? '문이 뻑뻑함. 조금만 더…' : st === 'no' ? (Device.stale ? '새 버전으로 바꿔야 친구랑 할 수 있어요. 혼자서는 바로 시작.' : LINK ? '지금은 친구랑 하기가 안 돼요. 혼자서는 바로 시작.' : '친구랑 하려면 “기여자”로 초대받아야 해요. 혼자서는 바로 시작.') : !Net.live ? '연결이 끊겨서 다시 잇는 중…' : n < 2 && crew.length > 1 ? '친구는 조회 중. 끝나면 여기로 와요' : n < 2 ? LINK ? '아직 나뿐. 친구를 부르거나 암호를 알려주기' : (Net.others[0] ? `아직 나뿐. 지금 ${Net.others[0][0].slice(1).replace('-', '학년 ')}반에 ${Net.others[0][1]}명 있음` : `아직 나뿐. 친구를 “기여자”로 초대하고 “${a}학년 ${b}반으로 와” 하기`) : more > 0 ? `${more}명은 다음 판에` : '친구를 톡 하면 붙고, 나를 톡 하면 머리가 바뀜';
     $('btn-start').textContent = n < 2 || !Net.live ? '혼자 시작' : `${n}명이서 시작`;
   }
-  Net.on(() => { if (App.scr === 'lobby') { for (const p of Net.list) Desk.meet(p); scene.hear(Desk.seen()); crewUI(); } if (App.scr === 'lobby' || match) calls(); if (match) hearAll(); });
+  Net.on(() => { if (App.scr === 'lobby') { for (const p of Net.list) Desk.meet(p); settle(); scene.hear(Desk.seen()); crewUI(); } if (App.scr === 'lobby' || match) calls(); if (match) hearAll(); });
 
   // 시작 버튼을 누른 사람이 방장. 빈자리는 로봇
   function start() {
     const crew = App.crew().filter(q => !q.busy); if (crew.length < 2 || !Net.room || !Net.me || !Net.live) { if (Net.room) Net.set({ b: 1 }); App.play(); return; }
-    const bots = mix([0, 1, 2, 3, 4, 5, 6]), seats = mix(crew).map(q => ({ p: q.peer, n: q.nick, c: (Array.isArray(q.deco) ? q.deco : []).slice(0, 4) })); while (seats.length < 4) { const b = bots.pop(); seats.push({ b, n: Engine.BOTS[b].name, c: botDeco().slice(0, 2) }); }
+    const bots = mix([0, 1, 2, 3, 4, 5, 6]), seats = mix(crew).map(q => ({ p: q.peer, n: q.nick, w: q.hat, c: (Array.isArray(q.deco) ? q.deco : []).slice(0, 4) })); while (seats.length < 4) { const b = bots.pop(); seats.push({ b, n: Engine.BOTS[b].name, c: botDeco().slice(0, 2) }); }
     const H = { g: Math.random().toString(36).slice(2, 9), s: seats, o: botPool() }; Net.set({ h: H, b: H.g, lb: [] }); join(H, Net.me);
   }
   const heard = new Set();
@@ -201,7 +208,7 @@
   }
   const veil = peer => Desk.hid(Net.list.find(p => p.peer === peer)), hush = (id, on) => on && id.startsWith('note:') ? 'merong' : id; // 다른 친구가 연 판에 차단한 사람이 같이 있으면 이름과 쓴 말을 가린다
   function join(H, host) {
-    heard.add(H.g); const seats = H.s.map(q => { const b = clamp(Math.floor(+q.b) || 0, 0, 6), bot = !q.p, no = !bot && veil(String(q.p)); return { kind: bot ? 'bot' : q.p === Net.me ? 'me' : 'peer', peer: bot ? null : String(q.p), bot: b, name: bot ? Engine.BOTS[b].name : no ? '가린바오' : Store.nickOf(q.n), deco: (Array.isArray(q.c) ? q.c : []).slice(0, 6).filter(Array.isArray).map(k => [hush(Store.idOf(k[0]), no), clamp(+k[1] || 0, -120, 120), clamp(+k[2] || 0, -310, 20), +k[3] || 0]) }; }), me = seats.findIndex(s => s.kind === 'me'); if (me < 0) return;
+    heard.add(H.g); const seats = H.s.map(q => { const b = clamp(Math.floor(+q.b) || 0, 0, 6), bot = !q.p, no = !bot && veil(String(q.p)); return { kind: bot ? 'bot' : q.p === Net.me ? 'me' : 'peer', peer: bot ? null : String(q.p), bot: b, name: bot ? Engine.BOTS[b].name : no ? '가린바오' : Store.nickOf(q.n), hat: bot ? '' : q.w, deco: (Array.isArray(q.c) ? q.c : []).slice(0, 6).filter(Array.isArray).map(k => [hush(Store.idOf(k[0]), no), clamp(+k[1] || 0, -120, 120), clamp(+k[2] || 0, -310, 20), +k[3] || 0]) }; }), me = seats.findIndex(s => s.kind === 'me'), used = new Set(); if (me < 0) return; for (const s of seats) if (s.kind !== 'bot') s.hat = free(s.hat, used);
     const pool = (Array.isArray(H.o) ? H.o : []).map(Store.idOf).slice(0, 12); match = { id: H.g, host, sent: 0, gone: {}, at: {} }; if (host !== Net.me) Net.set({ b: H.g, h: null, lb: [] });
     begin({ seats, me, host: host === Net.me, ease: 0, id: H.g, pool: pool.length ? pool : undefined }, false); toast(host === Net.me ? '조회 시작!' : `${seats.find(s => s.peer === host)?.name || '누가'}: 조회 시작!`);
   }
