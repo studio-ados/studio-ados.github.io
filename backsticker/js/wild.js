@@ -161,5 +161,9 @@
   // 섞어서 하나씩 꺼낸다. 같은 그림체가 연달아 나오지 않는다
   const deal = names => { let bag = [], last; return () => { if (!bag.length) { bag = [...names].sort(() => Math.random() - .5); if (bag.length > 1 && bag[bag.length - 1] === last) bag.unshift(bag.pop()); } return last = bag.pop(); }; };
 
-  Bao.WILD = WILD; Bao.deal = deal; Object.assign(Bao.wildKit, { brush, flick, hatch, fill, rim, arc, star });
+  // 밈이 주인공이고 나머지는 양념: 앞 묶음에서 p만큼, 뒤 묶음에서 나머지만큼
+  const mix = (a, b, p = .65) => { const A = deal(a), B = deal(b); return () => (Math.random() < p ? A : B)(); };
+  // 제목이 여러 개인 그림(로판, 웹소설…)이 나올 때마다 다음 제목으로 넘어간다
+  const count = {}, nth = k => count[k] = (count[k] ?? Math.floor(Math.random() * 60)) + 1;
+  Bao.WILD = WILD; Bao.deal = deal; Bao.mix = mix; Bao.nth = nth; Object.assign(Bao.wildKit, { brush, flick, hatch, fill, rim, arc, star, scribble, both, mx });
 })();

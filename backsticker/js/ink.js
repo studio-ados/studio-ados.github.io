@@ -39,6 +39,7 @@
     return out;
   }
 
+  let MESS = 0; // 망가진 정도 0~1. bao.js의 rough와 같이 움직인다
   class Pen {
     constructor(c, { seed = 1, boil = 0, lw = 1, wob = 1, ink = INK, paper = '#fff' } = {}) {
       Object.assign(this, { c, seed, boil, lw, wob, ink, paper, k: 0 });
@@ -82,13 +83,13 @@
       let s = 0;
       return p.map((q, i) => { if (i) s += Math.hypot(q[0] - p[i - 1][0], q[1] - p[i - 1][1]); const e = Math.min(1, Math.min(i, p.length - i) / 6); return [q[0] + noise(s * .017, seed + 21) * amt * e, q[1] + noise(s * .017, seed + 33) * amt * e]; });
     }
-    line(pts, o = {}) { const seed = this.next(); this.stroke(curve(pts, false, o.step), { ...o, seed }); return this; }
+    line(pts, o = {}) { const seed = this.next(), p = curve(pts, false, o.step); this.stroke(MESS && p.length > 9 ? this.loose(p, seed, MESS * 8) : p, { ...o, seed }); return this; }
     // 닫힌 모양: 채우고 외곽선
     shape(pts, o = {}) {
       const c = this.c, seed = this.next();
       let p = curve(pts, true, o.step), len = 0;
       for (let i = 1; i < p.length; i++) len += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]);
-      if (len > 120) p = this.loose(p, seed, o.loose ?? 3);
+      if (len > 120) p = this.loose(p, seed, (o.loose ?? 3) + MESS * 8);
       if (o.over === undefined) o = { ...o, over: len > 260 ? (hash(seed + 5) > .45 ? -2 : 4) : 2 };
       if (o.fill !== null) {
         c.fillStyle = o.fill || this.paper; c.beginPath();
@@ -129,5 +130,5 @@
     }
   }
 
-  window.Ink = { Pen, curve, noise, hash, lerp, clamp, ease, TAU, INK };
+  window.Ink = { mess: v => { const o = MESS; if (v !== undefined) MESS = v; return o; }, Pen, curve, noise, hash, lerp, clamp, ease, TAU, INK };
 })();

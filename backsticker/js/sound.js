@@ -58,6 +58,7 @@
     whistle() { const M = [[79, .16], [81, .1], [79, .16], [76, .22], [79, .3]]; let at = 0; for (const [n, d] of M) { tone({ f: hz(n + 5), at, d: d + .04, v: .2, type: 'sine', a: .02, vib: [6, 14] }); hiss({ at, d, v: .02, f: hz(n + 5), q: 8 }); at += d; } },
     peel() { hiss({ d: .32, v: 1.7, f: 900, to: 5200, q: 1.1, trem: 46 }); tone({ f: 300, to: 760, at: .2, d: .12, v: .18, type: 'sine' }); },
     crackle() { hiss({ d: .028, v: .75, f: 2200 + Math.random() * 2400, q: 1.6 }); },
+    scrub() { for (let i = 0; i < 5; i++) hiss({ at: i * .062, d: .055, v: .42 - i * .04, f: i % 2 ? 3400 : 2300, q: 1.5 }); },
     rip() { hiss({ d: .34, v: .9, f: 1400, to: 6000, q: .9, trem: 62 }); },
     coin() { tone({ f: hz(83), d: .07, v: .16, type: 'square', lp: [5000, 3000] }); tone({ f: hz(88), at: .07, d: .26, v: .16, type: 'square', lp: [5000, 1500] }); },
     spark() { [88, 91, 95, 100, 103].forEach((n, i) => tone({ f: hz(n), at: i * .05, d: .3, v: .14, type: 'sine' })); },

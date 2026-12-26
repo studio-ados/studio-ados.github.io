@@ -4,7 +4,7 @@
 (function () {
   const { h, btn, sheet, close, toast, fit } = UI, { clamp, hash } = Ink, $ = id => document.getElementById(id);
   const app = $('app'), stage = $('stage'), g = stage.getContext('2d'), pick = a => a[Math.floor(Math.random() * a.length)], rnd = (a, b) => a + Math.random() * (b - a), mix = a => [...a].sort(() => Math.random() - .5);
-  const App = { W: 390, H: 700, pageW: 390, scr: 'load', resultH: 384 }; window.App = App;
+  const App = { W: 390, H: 700, pageW: 390, scr: 'load', resultH: 384, dim: on => $('bar').classList.toggle('dim', on) }; window.App = App;
   let scene = null, eng = null, match = null, dpr = 1, dmax = 3, last = 0, slow = 0, R = null;
 
   Object.defineProperties(App, { scene: { get: () => scene }, eng: { get: () => eng } });
@@ -22,7 +22,7 @@
     else if (s === 'lobby') scene.layout(App.W, H, dpr, 106, $('lobby-ui').offsetHeight + 6);
     else if (s === 'result') scene.layout(App.W, H, dpr, 60, 30);
   }
-  function go(scr, sc) { App.scr = scr; app.dataset.scr = scr; scene = sc; document.body.classList.remove('rear'); lay(); UI.ink(app); lay(); }
+  function go(scr, sc) { App.scr = scr; app.dataset.scr = scr; scene = sc; document.body.classList.remove('rear'); $('bar').classList.remove('dim'); lay(); UI.ink(app); lay(); }
 
   /* ---- 매 프레임 ---- */
   function loop(now) {
@@ -93,7 +93,7 @@
     const bump = el => { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }; sb.textContent = '0'; bb.textContent = '모름'; $('bar').classList.remove('dim');
     const v = new MatchView(eng, { deck: Store.deck(), tut, onEnd: finish, hud: {
       score(n) { sb.textContent = String(n); bump($('tag-score')); }, back() { bump($('tag-back')); },
-      rear(on) { document.body.classList.toggle('rear', on); }, dim(on) { $('bar').classList.toggle('dim', on); }, time(sec) { const n = Math.ceil(sec); if (n === shown) return; shown = n; ck.textContent = `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`; ck.classList.toggle('hot', n <= 5 && n > 0 && eng.live); if (n <= 5 && n > 0 && eng.live) Snd.play('tick2'); } } });
+      rear(on) { document.body.classList.toggle('rear', on); }, dim: App.dim, time(sec) { const n = Math.ceil(sec); if (n === shown) return; shown = n; ck.textContent = `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`; ck.classList.toggle('hot', n <= 5 && n > 0 && eng.live); if (n <= 5 && n > 0 && eng.live) Snd.play('tick2'); } } });
     v.used = id => { Store.use(id); v.deck = Store.deck(); v.bag = v.bag.filter(Store.can); }; Snd.duck(false); Snd.bgm(null); go('match', v); Snd.play('mumble', 8); slow = 0; S.last = Date.now();
   }
   App.play = () => {

@@ -12,15 +12,23 @@
   const { noise, lerp, clamp, TAU, curve } = Ink, K = '#17171a', HI = '#e8ff47', W = 4;
 
   /* ---- 펜 ---- 가늘고 둥근 선. 살짝 삐뚤고, 순간마다 조금 떨린다(boil) */
+  let ROUGH = 0; // 그림이 망가진 정도. 0은 평소, 1은 마감 직전: 선이 삐뚤고, 끝이 안 맞고, 까만 데는 대충 칠한다
   class Crayon {
-    constructor(c, { seed = 1, boil = 0, lw = 1, ink = K } = {}) { this.c = c; this.s = seed * 13.7 + boil * 5.3; this.z = seed * 3.1; this.lw = lw; this.col = ink; this.k = 0; }
+    constructor(c, { seed = 1, boil = 0, lw = 1, ink = K, rough = ROUGH } = {}) { this.c = c; this.s = seed * 13.7 + boil * 5.3; this.z = seed * 3.1; this.lw = lw; this.col = ink; this.k = 0; this.m = rough; }
     pts(q, closed, wob = 1) {
-      const a = curve(q, closed, 5), n = a.length, s = this.s + (this.k += 7.1), z = this.z + this.k, at = (i, f, o) => closed ? lerp(noise(i * f, o), noise((i - n) * f, o), i / n) : noise(i * f, o);
-      return a.map(([x, y], i) => [x + wob * (at(i, .13, s) * 1.1 + at(i, .045, z) * 2.4), y + wob * (at(i, .13, s + 31) * 1.1 + at(i, .045, z + 17) * 2.4)]);
+      const a = curve(q, closed, 5), n = a.length, s = this.s + (this.k += 7.1), z = this.z + this.k, g = this.m && this.m * 10 * clamp(n / 90, .1, 1), at = (i, f, o) => closed ? lerp(noise(i * f, o), noise((i - n) * f, o), i / n) : noise(i * f, o);
+      return a.map(([x, y], i) => [x + wob * (at(i, .13, s) * 1.1 + at(i, .045, z) * 2.4) + (g && g * at(i, .07, z + 60)), y + wob * (at(i, .13, s + 31) * 1.1 + at(i, .045, z + 17) * 2.4) + (g && g * at(i, .07, z + 77))]);
+    }
+    // 까만 데를 연필로 북북 칠한 것. 흰 바탕을 먼저 깔아서 뒤가 비치지 않는다
+    scrub(x, y, rx, ry, color) {
+      const c = this.c, s = this.s + (this.k += 7.1), z = this.z + this.k, g = 5 + this.m * 2.6 + Math.max(0, ry - 30) * .05, n = Math.max(5, Math.round(ry * 2 / g)); c.fillStyle = '#fff'; c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, TAU); c.fill();
+      c.strokeStyle = color || this.col; c.lineWidth = 5.2 * this.lw; c.lineCap = c.lineJoin = 'round'; c.beginPath();
+      for (let i = 0; i <= n; i++) { const v = i / n * 2 - 1, h = Math.sqrt(Math.max(.05, 1 - v * v)) * rx * (.86 + .3 * Ink.hash(z + i)), e = i % 2 ? 1 : -1; c[i ? 'lineTo' : 'moveTo'](x + e * h + noise(i, s) * 1.2, y + v * ry - e * h * .2 + noise(i, s + 9) * 1.2); } c.stroke(); return this;
     }
     go(a, closed) { const c = this.c; c.beginPath(); a.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); closed && c.closePath(); }
     // 점들을 따라 띠를 채워 선을 긋는다. 굵기는 길이를 따라 조금씩 변하고, 열린 선은 끝이 살짝 가늘다
     ink(a, w, color, closed) {
+      if (closed && this.m > .3 && a.length > 36) { const k = Math.round(a.length * .06), d = this.m * 9, b = [...a, ...a.slice(0, k)]; a = b.map(([x, y], i) => { const u = i / b.length - .5; return [x + u * d, y - u * d]; }); closed = false; } // 한 바퀴 돌고 왔더니 끝이 안 맞는다
       const c = this.c, s = this.s + this.k, r = w * this.lw / 2; if (closed) a = [...a, a[0]]; const n = a.length, D = [0], N = []; for (let i = 1; i < n; i++) D.push(D[i - 1] + Math.hypot(a[i][0] - a[i - 1][0], a[i][1] - a[i - 1][1]));
       const L = D[n - 1], R = D.map(d => r * (closed ? 1 : Math.min(1, .7 + Math.min(d, L - d) / 34)) * (1 + (closed ? lerp(noise(d * .021, s), noise((d - L) * .021, s), d / L) : noise(d * .021, s)) * .18));
       c.fillStyle = color || this.col; c.beginPath(); const spot = i => { c.moveTo(a[i][0] + R[i], a[i][1]); c.arc(a[i][0], a[i][1], R[i], 0, TAU, true); };
@@ -31,13 +39,13 @@
     line(q, { w = W, color, wob = 1 } = {}) { this.ink(this.pts(q, false, wob), w, color); return this; }
     // 닫힌 모양. gap: [[자리, 길이], …] 둘레를 1로 봤을 때 선을 떼는 곳. inside: 모양 안쪽에만 그릴 것
     shape(q, { w = W, fill = '#fff', color, wob = 1, gap, inside } = {}) {
-      const a = this.pts(q, true, wob), c = this.c; if (fill) { this.go(a, true); c.fillStyle = fill; c.fill(); }
+      const a = this.pts(q, true, wob), c = this.c; if (fill) { this.go(a, true); c.fillStyle = fill; c.fill(); if (this.m > .35 && fill === this.col && a.length > 16) { const X = a.map(v => v[0]), Y = a.map(v => v[1]), x0 = Math.min(...X), x1 = Math.max(...X), y0 = Math.min(...Y), y1 = Math.max(...Y); c.fillStyle = '#fff'; c.fill(); this.scrub((x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) / 2, (y1 - y0) / 2); } }
       if (inside) { c.save(); this.go(a, true); c.clip(); inside(); c.restore(); }
       if (w) { const n = a.length; if (gap) gap.forEach(([u, l], g) => { const b = [], to = Math.round(((gap[g + 1] || [gap[0][0] + 1])[0]) * n); for (let i = Math.round((u + l) * n); i <= to; i++) b.push(a[i % n]); this.ink(b, w, color); }); else this.ink(a, w, color, true); } return this;
     }
     // 채우기는 닫고, 선은 열어 두는 모양 (몸에 붙는 것)
     flap(q, { w = W, fill = '#fff', color, wob = 1 } = {}) { const a = this.pts(q, false, wob), c = this.c; if (fill) { this.go(a, true); c.fillStyle = fill; c.fill(); } this.ink(a, w, color); return this; }
-    dot(x, y, rx, ry = rx, color, rot = 0) { const c = this.c; c.fillStyle = color || this.col; c.beginPath(); c.ellipse(x, y, rx, ry, rot, 0, TAU); c.fill(); return this; }
+    dot(x, y, rx, ry = rx, color, rot = 0) { if (this.m > .35 && !color && rx > 11 && ry > 9) return this.scrub(x, y, rx, ry); const c = this.c; c.fillStyle = color || this.col; c.beginPath(); c.ellipse(x, y, rx, ry, rot, 0, TAU); c.fill(); return this; }
     text(str, x, y, size) { const c = this.c; c.font = `700 ${size}px Gaegu, "Apple SD Gothic Neo", sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = this.col; c.fillText(str, x, y); return this; }
   }
   // 둥근 네모와 동그라미 사이. pear는 아래쪽이 퍼지는 정도
@@ -51,6 +59,9 @@
   // 옆모습: 몸은 줄 선 쪽을 보고 고개만 돌아간다. yaw는 고개가 보는 쪽(-1 왼쪽, 0 정면, 1 오른쪽)
   const SB = blob(0, -69, 78, 67, { n: 2.3, pear: .12 }), ARM = [[-22, -26], [8, -22], [24, 4], [26, 26], [8, 36], [-10, 22], [-22, 0]], YAW = 36, THIN = .13;
   const yawX = (x, y, k) => y < -246 && Math.abs(x) > 50 ? x - k * 12 : clamp(x * (1 - THIN * Math.abs(k)) + k * YAW, -90, 90), unyawX = (x, k) => (x - k * YAW) / (1 - THIN * Math.abs(k)); // 얼굴 위의 점이 고개를 따라 가는 자리
+
+  // 앞에서 본 몸통만. 몸을 새로 그리는 그림체(wreck.js)가 갖다 쓴다
+  const torso = p => { p.k = 0; p.shape(BB); for (const s of [-1, 1]) p.shape(mv(REST, 55 * s, -100, s), { fill: p.col, w: 3 }); for (const s of [-1, 1]) { p.dot(44 * s, -18, 28, 20); p.dot(44 * s, -15, 10, 7.6, '#fff'); } };
 
   /* ---- 머리 위 기분 ---- 뒷모습에서도 보이는 유일한 신호. '!'가 뜨면 곧 돌아본다 */
   function mark(p, m, t = 0, pop = 1, dx = 0, up = 0) {
@@ -239,22 +250,23 @@
      o: view front|back|side, dir(side에서 몸이 보는 쪽 1|-1), yaw(side에서 고개가 보는 쪽), halo(노란 테두리 굵기),
         face, mark(강제), pop, t, boil, lw, seed, ink, blink, tilt(고개 기울기 -1~1), lay(0~1 드러눕기),
         on(몸 위 스티커), onH(고개를 따라 도는 스티커), tag(이름표), acc boss|shop,
-        wild(극단적인 그림체: wild.js의 이름), mute(그 그림체가 배에 쓰는 글씨를 뺀다), wear(머리에 얹은 것: PROP의 이름), prop(그 위에 하나 더. '나' 깃발이 여기 온다),
+        wild(극단적인 그림체: wild.js, wreck.js, parody.js의 이름), mute(그 그림체가 쓰는 글씨를 뺀다), full(뒤 그림 bg는 부른 쪽에서 깔았으니 액자에 넣지 않는다. wide는 화면 폭의 반, low는 화면 아래 끝), name(그림 속 자막에 쓸 이름), foe(그 상대), rank(몇 등), pick(제목이 여러 개인 그림에서 몇 번째), rough(망가진 정도 0~1), wear(머리에 얹은 것: PROP의 이름), prop(그 위에 하나 더. '나' 깃발이 여기 온다),
         armL/armR: [x, y, 휨, 뒤로 보내기, 손 크기] 또는 'none'(앞발 안 그림), holdL/holdR(그 손에 든 것), under(든 것을 앞발 밑에) */
   // 극단적인 그림체(wild.js)로 얼굴을 그린다. 고개를 돌리면 머리 윤곽에서 잘린다
-  function wild(p, X, t, yw) {
+  function wild(p, X, t, yw, f) {
     const c = p.c, col = p.col; if (X.col) p.col = X.col; c.save(); p.go(HC, true); c.clip(); c.translate(0, HEAD[1]);
-    c.translate(yw * YAW, 0); c.scale(1 - THIN * Math.abs(yw), 1); X.face(p, { t });
+    c.translate(yw * YAW, 0); c.scale(1 - THIN * Math.abs(yw), 1); X.face(p, { t, f, yw });
     c.restore(); p.col = col;
   }
 
   function draw(c, o = {}) {
-    const p = new Crayon(c, { seed: 3 + (o.seed || 0), boil: o.boil || 0, lw: o.lw || 1, ink: o.ink || K }), t = o.t || 0, f = o.face || 'idle', back = o.view === 'back', side = o.view === 'side', d = o.dir || 1, yw = side ? o.yaw ?? d : 0, F = FACE[f] || FACE.idle, lay = clamp(o.lay || 0), X = !back && Bao.WILD?.[o.wild], BD = side ? d > 0 ? SB : mv(SB, 0, 0, -1) : BB;
+    const p = new Crayon(c, { seed: 3 + (o.seed || 0), boil: o.boil || 0, lw: o.lw || 1, ink: o.ink || K, rough: o.wild && o.view !== 'back' ? 0 : o.rough }), t = o.t || 0, f = o.face || 'idle', back = o.view === 'back', side = o.view === 'side', d = o.dir || 1, yw = side ? o.yaw ?? d : 0, F = FACE[f] || FACE.idle, lay = clamp(o.lay || 0), X = !back && Bao.WILD?.[o.wild], BD = side ? d > 0 ? SB : mv(SB, 0, 0, -1) : BB;
     c.save(); if (lay) { c.translate(-150 * lay, -104 * lay); c.rotate(Math.PI / 2 * lay); }
     const reach = (s, q, hold) => { const w = q[4] ? 28 : 24; p.k = s < 0 ? 300 : 340; if (o.under) hold?.(c, p); noodle(p, 60 * s, -108, q[0], q[1], { bend: s * (q[2] ?? .2), w, hs: q[4] || 1.15 }); p.dot(60 * s, -108, w * .5 + 5); if (!o.under) hold?.(c, p); }, arms = late => { if (Array.isArray(o.armL) && !!o.armL[3] !== late) reach(-1, o.armL, o.holdL); if (Array.isArray(o.armR) && !!o.armR[3] !== late) reach(1, o.armR, o.holdR); };
-    const turn = fn => { if (!o.tilt) return fn(); c.save(); c.translate(...PIVOT); c.rotate(o.tilt * .2); c.translate(-PIVOT[0], -PIVOT[1]); fn(); c.restore(); }, ears = (g = 0, col) => { for (const s of [-1, 1]) p.dot(EAR[0] * s - yw * 12, EAR[1], EAR[2] * (s * yw > 0 ? 1 - .08 * Math.abs(yw) : 1) + g, EAR[3] + g, col); };
+    const turn = (fn, lean = (o.tilt || 0) + (side ? 0 : X?.tilt || 0)) => { if (!lean) return fn(); c.save(); c.translate(...PIVOT); c.rotate(lean * .2); c.translate(-PIVOT[0], -PIVOT[1]); fn(); c.restore(); }, ears = (g = 0, col) => { for (const s of [-1, 1]) p.dot(EAR[0] * s - yw * 12, EAR[1], EAR[2] * (s * yw > 0 ? 1 - .08 * Math.abs(yw) : 1) + g, EAR[3] + g, col); };
     if (o.halo || X?.glow) { const g = o.halo || X.glow, ring = o.halo ? HI : '#fff', H = { w: W + g * 2 / p.lw, color: ring, fill: ring }; if (!o.head) { for (const [x, y, a, b] of back ? [[-54, -11, 29, 16], [54, -11, 29, 16]] : side ? [[-80 * d, -32, 14, 13], [46 * d, -12, 27, 15], [2 * d, -11, 32, 17]] : [[-44, -18, 28, 20], [44, -18, 28, 20]]) p.dot(x, y, a + g, b + g, ring); p.k = 0; p.shape(BD, H); } turn(() => { ears(g, ring); p.k = 21.3; p.shape(HB, H); }); }
-    if (!o.head) if (X?.body && !side) { p.k = 0; X.body(p, o.mute); } else {
+    const hung = X?.frame && !side && !o.full && !o.head && !lay, info = { t, f, side, full: !!o.full, mute: o.mute, name: o.name, foe: o.foe, rank: o.rank, n: o.pick || 0, prop: o.wear || o.prop, wide: hung ? 122 : side ? Math.min(104, o.wide || 104) : o.wide || 150, low: side ? 200 : o.low || 200 }; if (hung) { c.save(); c.translate(0, HEAD[1]); Bao.mount(p, X, t, o.boil || 0); c.restore(); }
+    if (!o.head) if (X?.body && !side) { p.k = 0; X.body(p, o.mute, info); } else {
     if (back) for (const s of [-1, 1]) p.dot(54 * s, -11, 29, 16);
     if (side) { p.k = 180; p.shape(blob(-80 * d, -32, 14, 13, { n: 2, m: 12 })); p.dot(46 * d, -12, 27, 15); }
     p.k = 0; p.shape(BD, { inside: back ? () => p.dot(0, -142, 108, 62) : side ? () => p.dot(4 * d, -146, 108, 62) : null });
@@ -265,10 +277,10 @@
       if (o.acc === 'boss') tie(p); if (o.acc === 'shop') apron(p);
       for (const s of [-1, 1]) { p.dot(44 * s, -18, 28, 20); p.dot(44 * s, -15, 10, 7.6, '#fff'); }
     }
-    arms(false); }
-    turn(() => { p.k = 40; if (!lay) mark(p, o.mark || F.k || 'none', t, o.pop ?? 1, (o.wear && o.prop ? -20 * d : NUDGE[o.wear || o.prop] ?? (o.prop ? 14 : 0)) - (o.wear || o.prop ? yw * 12 : 0), (o.prop && TALL[o.wear]) ?? LIFT[o.wear || o.prop]); if (X?.head) { p.k = 21.3; c.save(); c.translate(0, HEAD[1]); X.head(p); c.restore(); } else { ears(); p.k = 21.3; p.shape(HB, { gap: [[.4, .02]] }); } if (!back) { p.k = 140; if (X) wild(p, X, t, yw); else face(p, f, { t, blink: o.blink, look: o.look ?? (o.wear || o.prop), yaw: yw }); if (o.acc === 'boss') boss(p); if (o.acc === 'shop') hat(p); } for (const k of [o.wear, o.prop]) if (PROP[k]) { const m = k === o.wear && o.prop && d < 0 ? -1 : 1; p.k = 420; c.save(); c.translate(-yw * 12, 0); c.scale(m, 1); PROP[k](p, t, d, yw * m); c.restore(); } }); // 깃발이 왼쪽에 꽂히면 얹은 것은 오른쪽 귀로
+    if (side) X?.flank?.(p, d, BD); arms(false); }
+    turn(() => { p.k = 40; if (!lay) mark(p, o.mark || F.k || 'none', t, o.pop ?? 1, (o.wear && o.prop ? -20 * d : NUDGE[o.wear || o.prop] ?? (o.prop ? 14 : 0)) - (o.wear || o.prop ? yw * 12 : 0), (o.prop && TALL[o.wear]) ?? LIFT[o.wear || o.prop]); if (X?.head) { p.k = 21.3; c.save(); c.translate(0, HEAD[1]); X.head(p, { t, f, yw, side, hung }); c.restore(); } else { ears(); p.k = 21.3; p.shape(HB, { gap: [[.4, .02]] }); } if (!back) { p.k = 140; if (X) wild(p, X, t, yw, f); else face(p, f, { t, blink: o.blink, look: o.look ?? (o.wear || o.prop), yaw: yw }); if (o.acc === 'boss') boss(p); if (o.acc === 'shop') hat(p); } const rough = p.m; p.m = Math.min(p.m, .3); /* 그림이 망가져도 머리에 얹은 것은 알아보게 */ for (const k of X?.own ? [] : [o.wear, o.prop]) if (PROP[k]) { const m = k === o.wear && o.prop && d < 0 ? -1 : 1; p.k = 420; c.save(); c.translate(-yw * 12, 0); c.scale(m, 1); PROP[k](p, t, d, yw * m); c.restore(); } p.m = rough; }); // 깃발이 왼쪽에 꽂히면 얹은 것은 오른쪽 귀로
     o.on && o.on(c, p); if (o.onH) turn(() => o.onH(c, p));
-    if (X?.over) turn(() => { p.k = 520; c.save(); c.translate(0, HEAD[1]); X.over(p, { t, turn: () => { c.translate(yw * YAW, 0); c.scale(1 - THIN * Math.abs(yw), 1); } }); c.restore(); });
+    if (X?.over) turn(() => { p.k = 520; c.save(); c.translate(0, HEAD[1]); if (hung) { c.beginPath(); c.rect(-122, -108, 244, 308); c.clip(); } if (side && X.joke && !X.whole) { const q = info.wide / 104; c.translate(0, 152 * (1 - q)); c.scale(q, q); } /* 옆모습이 화면 끝에 걸리면 글자를 그만큼 줄인다 */ X.over(p, { ...info, turn: () => { c.translate(yw * YAW, 0); c.scale(1 - THIN * Math.abs(yw), 1); } }); c.restore(); }, o.tilt || 0);
     arms(true);
     if (o.tag) { // 옆구리 이름표
       const n = [...o.tag].length, w = Math.min(84, 18 + n * 15), z = Math.min(19, (w - 12) / n * 1.250); p.k = 220; c.save(); c.translate(-56, -36); c.rotate(-.09 + Math.sin(t * 2) * .03);
@@ -331,5 +343,5 @@
   // 앞모습 꾸미기 자리: 이마, 배, 볼, 귀. 눈은 가리지 않는다
   const SPOTS = [[0, -248], [2, -62], [-84, -150], [84, -152], [-68, -264], [68, -262]];
 
-  window.Bao = { SPOTS, HATS, LOOK, propOf, propFor, tallFor, draw, icon, face, mark, noodle, hand, paw, hit, untilt, yawX, unyawX, snap, sweat, FACE, HEAD, TORSO, PIVOT, TOP, Crayon, wildKit: {} };
+  window.Bao = { SPOTS, HATS, LOOK, propOf, propFor, tallFor, draw, icon, face, mark, noodle, hand, paw, hit, untilt, yawX, unyawX, snap, sweat, FACE, HEAD, TORSO, PIVOT, TOP, Crayon, rough: v => { ROUGH = v; Ink.mess(v); }, wildKit: { blob, HB, BB, torso, facing: (c, yw) => { c.translate(yw * YAW, 0); c.scale(1 - THIN * Math.abs(yw), 1); } } };
 })();

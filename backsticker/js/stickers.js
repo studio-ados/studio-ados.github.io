@@ -187,7 +187,7 @@
     });
   }
   function bake(id, px) {
-    const key = id + '@' + px; let b = cache.get(key); if (b) return b;
+    const key = id + '@' + px; let b = cache.get(key); if (b) return b; const mess = Ink.mess(); if (mess) Bao.rough(0); // 화면이 망가지는 중이어도 스티커는 멀쩡하게
     const S = px, a = mk(S), c = a.getContext('2d'), u = S / 240;
     c.translate(S / 2, S / 2); c.scale(u, u); c.lineJoin = 'round';
     const note = id.startsWith('note:'); note ? paintNote(kit(c), id.slice(5)) : ART[id][1](kit(c));
@@ -198,7 +198,7 @@
     g.save(); g.shadowColor = 'rgba(20,20,30,.34)'; g.shadowBlur = 6 * u; g.shadowOffsetX = 1.5 * u; g.shadowOffsetY = 4 * u; g.drawImage(back, 0, 0); g.restore();
     g.drawImage(a, 0, 0);
     b.back = back; b.holo = !note && !!packOf[id]?.holo;
-    cache.set(key, b); return b;
+    if (mess) Bao.rough(mess); cache.set(key, b); return b;
   }
   const size = px => px <= 150 ? 144 : px <= 300 ? 288 : 520; // 실제로 보이는 픽셀에 맞춰 굽는다
 
