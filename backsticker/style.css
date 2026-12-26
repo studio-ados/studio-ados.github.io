@@ -41,6 +41,10 @@ i { display: inline-flex; font-style: normal; }
 .stat { align-items: baseline; gap: 5px; padding: 0 5px; white-space: nowrap; flex: 1; } .stat span { font-size: 17px; color: var(--sub); } .stat b { font-size: 23px; } #tag-back { justify-content: flex-end; }
 .stat.bump b { animation: bump .35s; } @keyframes bump { 30% { transform: scale(1.5) rotate(-6deg); } }
 #bar.dim, #bar.dim .stat span { color: #fff; }
+/* 뒤에 무슨 그림이 깔려도 읽히게 윗줄 글씨에 테두리를 두른다. 흰 바탕에서는 안 보인다 */
+#bar { --rim: #fff; } #bar.dim { --rim: #17171a; }
+#bar .stat, #clock { text-shadow: 2px 0 var(--rim), -2px 0 var(--rim), 0 2px var(--rim), 0 -2px var(--rim), 1.4px 1.4px var(--rim), -1.4px 1.4px var(--rim), 1.4px -1.4px var(--rim), -1.4px -1.4px var(--rim); } #clock.hot { text-shadow: none; }
+#btn-exit svg, #btn-sound svg { filter: drop-shadow(1.5px 0 var(--rim)) drop-shadow(-1.5px 0 var(--rim)) drop-shadow(0 1.5px var(--rim)) drop-shadow(0 -1.5px var(--rim)); }
 #clock { font-size: 31px; line-height: 1; min-width: 62px; justify-content: center; white-space: nowrap; } #clock.hot { background: linear-gradient(transparent 45%, var(--hi) 45% 92%, transparent 92%); }
 
 /* 버튼 */
