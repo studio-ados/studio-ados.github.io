@@ -26,7 +26,7 @@
       face(p, { t }) { both(s => { patch(p, s, 45, -7, 22, 25); p.dot(45 * s, -9, 14.5, 15.5, WHITE); }); const w = Math.sin(t * 1.7) * 1.6; p.dot(-52, -14 + w, 4.8, 5.2); p.dot(41, -3 - w, 4.8, 5.2); brush(p, [[-66, -50], [-48, -58], [-30, -52]], [1.6, 4.4, 1.6]); brush(p, [[30, -46], [48, -52], [66, -44]], [1.6, 4.4, 1.6]); nose(p, -1, 34); brush(p, [[-15, 57], [-7, 50], [0, 55], [8, 50], [16, 57]], [1.6, 4.4, 4.4, 4.4, 1.6]); p.shape([[3, 55, 1], [13, 54, 1], [13, 63], [8, 68], [3, 63]], { fill: G2, w: 2.8, wob: .2 }); },
       over(p, { t, wide, low, mute, side, n }) {
         if (!side) both(s => { const y = 98 + Math.sin(t * 4) * 3, X = Math.min(98, wide - 22) * s; Bao.noodle(p, 66 * s, 100, X, y + 8, { via: [[86 * s, 150]], w: 24, hs: 1 }); p.dot(X, y, 19, 12.5, WHITE, s * -.12); p.dot(X, y, 16.4, 10, null, s * -.12); p.dot(X, y - 1, 6.4, 3.4, WHITE); for (const q of [-9, 0, 9]) p.dot(X + q, y - 7 + Math.abs(q) * .2, 2, 1.7, WHITE); });
-        if (mute) return; const a = ['몰?루', '아?님', '몰?루', '이?따', '들?킴'][n % 5], y = Math.min(side ? 138 : 166, low - 31); for (const e of [1, 0]) { cap(p, a[0], -49, y, 62, { rot: -.07, col: e ? WHITE : INK, edge: e ? WHITE : null }); cap(p, a[2], 49, y + 2, 62, { rot: .06, col: e ? WHITE : INK, edge: e ? WHITE : null }); } cap(p, '?', 1, y - 5, 72, { rot: .16 + Math.sin(t * 5) * .09, edge: HI, k: .24 });
+        if (mute) return; const a = ['몰?루', '아?님', '몰?루', '이?따', '들?킴'][n % 5], y = Math.min(side ? 138 : 144, low - 31); for (const e of [1, 0]) { cap(p, a[0], -49, y, 62, { rot: -.07, col: e ? WHITE : INK, edge: e ? WHITE : null }); cap(p, a[2], 49, y + 2, 62, { rot: .06, col: e ? WHITE : INK, edge: e ? WHITE : null }); } cap(p, '?', 1, y - 5, 72, { rot: .16 + Math.sin(t * 5) * .09, edge: HI, k: .24 });
       },
     },
 
@@ -116,7 +116,7 @@
         for (const [i, X, Y, z] of [[0, 60, -84, 1], [2, 112, -46, .8], [3, 34, -92, .6]]) { const [a, b, r] = drop(i, X, Y), C = Math.cos(r) * z, S = Math.sin(r) * z; p.shape([[-13, -9], [9, -13], [15, 6], [-3, 13], [-15, 5]].map(([u, v]) => [a + u * C - v * S, b + u * S + v * C, 1]), { w: 3.2, wob: .3 }); } for (let i = 0; i < 14; i++) { const u = (hash(i * 3.1) + t * .8) % 1; p.dot(20 + hash(i * 7.3) * 92 + u * 10, -60 + u * u * 210, 1.8 + hash(i) * 1.8, 1.8 + hash(i) * 1.8); }
       },
       face() {},
-      over(p, { t, low, mute, side }) { if (mute) return; const y = Math.min(side ? 132 : 152, low - 36); yell(p, '바사삭', 0, y, 66, { t, j: 2.2, k: .24 }); cap(p, '멘탈', -72, y - 42, 24, { rot: -.12, k: .3 }); },
+      over(p, { t, low, mute, side }) { if (mute) return; const y = Math.min(side ? 132 : 136, low - 36); yell(p, '바사삭', 0, y, 66, { t, j: 2.2, k: .24 }); cap(p, '멘탈', -72, y - 42, 24, { rot: -.12, k: .3 }); },
     },
 
     /* 폼 미쳤다 */
@@ -127,7 +127,7 @@
         puff(p, [[-92, 28, 17], [-88, 52, 21], [-66, 72, 23], [-38, 84, 25], [-8, 92, 27], [24, 88, 26], [54, 76, 24], [80, 58, 22], [92, 32, 17]].map(([x, y, r], i) => [x, y, r + w(i + 4)])); for (const [x, y] of [[-34, -100], [26, -112], [-60, 68], [30, 84], [-4, 96]]) p.line([[x - 8, y - 2], [x - 4, y - 9], [x + 3, y - 11]], { w: 2.4, wob: .2, color: G1 });
       },
       face(p, { t }) { p.dot(-45, -4, 18, 22, null, -.5); p.dot(45, -4, 18, 22, null, .5); brush(p, [[-58, -4], [-45, 3], [-32, -5]], [2, 6, 2], WHITE, .3); fill(p, [[30, -7, 1], [59, -9, 1], [55, 4], [38, 5]], WHITE, .3); p.dot(46, -2, 4.6, 5); brush(p, [[-64, -34], [-46, -34], [-28, -30]], [2, 6, 3]); brush(p, [[26, -38], [46, -48], [66, -38]], [3, 6, 2]); nose(p, -2, 28); brush(p, [[-12, 44], [4, 49], [24, 40]], [2, 6, 3]); const z = 14 + Math.sin(t * 6) * 3; star(p, 74, 14, z); star(p, 74, 14, z * .55, WHITE); },
-      over(p, { t, low, mute, side }) { if (mute) return; const y = side ? 152 : low - 18; yell(p, '폼 미쳤다', 0, y - 28, 50, { t, fit: 214 }); cap(p, '(세안 폼)', 0, y + 5, 20, { k: .34 }); },
+      over(p, { t, low, mute, side }) { if (mute) return; const y = side ? 152 : low - 18; yell(p, '폼 미쳤다', 0, y - (side ? 28 : 40), 50, { t, fit: 214 }); cap(p, '(세안 폼)', 0, y + 5, 20, { k: .34 }); },
     },
 
     /* 킹받네 */
