@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>너 사람이지? (You Human?) 개인정보 처리방침</title>
+<style>
+  :root { color-scheme: dark; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: #10121c; color: #e8e8ee; font: 16px/1.7 system-ui, -apple-system, sans-serif; word-break: keep-all; overflow-wrap: anywhere; }
+  main { max-width: 40rem; margin: 0 auto; padding: 24px 18px 64px; }
+  h1 { font-size: 1.45rem; line-height: 1.35; }
+  h2 { font-size: 1.15rem; margin-top: 2.2em; color: #ffd23f; }
+  h3 { font-size: 1rem; margin-bottom: .3em; }
+  a { color: #5ce1e6; }
+  ul, ol { padding-left: 1.2em; }
+  .delete { border: 2px solid #ffd23f; border-radius: 8px; padding: 0 16px 8px; margin-top: 2em; }
+  .delete h2 { margin-top: 1em; }
+  hr { border: 0; border-top: 2px solid #2a3044; margin: 3em 0; }
+</style>
+</head>
+<body>
+<main>
+
+<!-- 시행일은 이 줄 하나뿐이다. 실제로 올리는 날을 적는다. -->
+<p>시행일 (Effective date): 2026년 12월 27일 (December 27, 2026)</p>
+
+<section lang="ko">
+<h1>너 사람이지? (You Human?)<br>개인정보 처리방침</h1>
+<p>운영자: 아도스(ADOS) (아래에서 「우리」)<br>
+<a href="#delete">내 기록 지우기(계정 삭제)</a> · <a href="../info/">문의·사업자 정보·환불</a> · <a href="#en">English</a></p>
+<p>가입과 로그인이 없습니다. 이메일, 전화번호, 이름, 주소, 연락처, 사진을 받지 않고 마이크와 위치 권한도 쓰지 않습니다. 만 14세 미만은 이용할 수 없으며, 어린이를 대상으로 하지 않습니다.</p>
+<h3>안드로이드 앱에 들어 있는 권한</h3>
+<p>모두 설치할 때 따로 묻지 않는 권한입니다. 연락처, 사진, 위치, 마이크, 카메라 권한은 없습니다.</p>
+<ul>
+  <li>인터넷, 네트워크 상태 확인: 온라인 게임과 광고</li>
+  <li>진동: 게임 효과</li>
+  <li>광고 ID(AD_ID), 광고용 식별값·광고 성과 측정·광고 주제(ACCESS_ADSERVICES_AD_ID, ACCESS_ADSERVICES_ATTRIBUTION, ACCESS_ADSERVICES_TOPICS): Google 광고</li>
+  <li>Google Play 결제(BILLING): 인앱 구매</li>
+  <li>잠자기 방지(WAKE_LOCK), 포그라운드 서비스(FOREGROUND_SERVICE): 광고 도구에 딸려 들어 있는 권한</li>
+</ul>
+
+<h2>1. 처리하는 정보와 목적</h2>
+<h3>기기 식별값: 내 기록을 알아보고, 앱을 지웠다 다시 깔아도 모은 것이 남게 하려고</h3>
+<ul>
+  <li>안드로이드는 ANDROID_ID를 폰 안에서 되돌릴 수 없는 값(SHA-256)으로 바꿔 보냅니다.</li>
+  <li>아이폰은 앱이 만든 무작위 값을 키체인에 보관해 씁니다. 이 값은 앱을 지워도 폰에 남을 수 있습니다.</li>
+  <li>서버는 받은 값을 한 번 더 바꾼 값만 적어 둡니다.</li>
+</ul>
+<h3>게임 기록: 게임 진행, 보상, 순위, 구매한 것 주기</h3>
+<ul>
+  <li>별명(정해진 낱말 번호 두 개), 고른 요원과 신고 효과</li>
+  <li>볼트, 컵, 최고 컵, 판 수, 가진 꾸미기, 숙제 진행</li>
+  <li>연 상자 수, 다음 상자까지 채운 판 수, 방금 연 상자에서 나온 볼트</li>
+  <li>그날 「2배 받기」를 한 횟수</li>
+  <li>최근 5판의 기록(판 번호, 끝난 시각, 받은 볼트, 2배를 받았는지)</li>
+  <li>마지막으로 접속한 날(오래 안 쓴 기록을 지우려고)</li>
+  <li>산 상품의 종류, 구매 확인값을 되돌릴 수 없게 바꾼 값</li>
+</ul>
+<h3>방 안의 기록: 같은 방 사람들과 한 판을 진행하려고</h3>
+<ul>
+  <li>앉은 자리, 화면을 누르고 뗀 시각, 신고, 고른 말, 마지막으로 응답한 시각</li>
+  <li>방이 없어지면 함께 사라집니다.</li>
+</ul>
+<p>별명, 요원, 효과, 컵은 같은 방의 이용자나 순위표에 보일 수 있습니다. 방에서는 정해진 말만 주고받으며 글을 적는 칸은 없습니다.</p>
+<p>이 밖에 날마다의 판 수처럼 누구인지 알 수 없는 합계를 셉니다.</p>
+<h3>접속 주소(IP): 한 주소에서 하루에 계정이 너무 많이 만들어지는 것을 막으려고</h3>
+<ul>
+  <li>처음 접속해 기록이 만들어질 때, 임의의 값을 섞어 되돌릴 수 없게 바꾼 값과 그날 만들어진 기록 수를 하루 단위로 적습니다.</li>
+  <li>그날과 전날 것만 두고, 그보다 지난 것은 누군가 새로 접속할 때 지웁니다. 접속이 전혀 없는 동안에는 조금 더 남을 수 있습니다.</li>
+  <li>그 밖에 서버 호스팅 회사의 기본 접속 기록이 남습니다.</li>
+</ul>
+<h3>광고</h3>
+<p>광고는 Google AdMob이 보여 줍니다. 광고 ID, 기기 정보, 대략의 위치 등은 Google이 직접 수집합니다. 자세한 것은 <a href="https://policies.google.com/privacy">Google 개인정보처리방침</a>과 <a href="https://policies.google.com/technologies/ads">광고 맞춤 설정 안내</a>를 보세요.</p>
+<ul>
+  <li>유럽 등 필요한 지역에서는 광고 동의 창을 띄우며, 앱의 설정 → 「광고 개인정보 설정」에서 바꿀 수 있습니다.</li>
+  <li>아이폰에서는 광고를 위한 추적 허용을 묻는 창이 뜰 수 있습니다. 허용하지 않아도 게임은 똑같이 됩니다.</li>
+  <li>광고 도구는 첫 판을 마친 뒤에 켜지며, 「광고 제거」를 산 사람에게는 켜지 않습니다.</li>
+</ul>
+<h3>광고 ID가 자동으로 수집되는 것과 거부하는 방법</h3>
+<p>광고 도구가 켜지면 폰의 광고 ID가 Google로 자동 전송됩니다. 아래처럼 막을 수 있고, 막아도 게임은 똑같이 됩니다. 메뉴 이름은 폰마다 조금 다릅니다.</p>
+<ul>
+  <li>안드로이드: 폰 설정의 개인정보 보호(또는 Google) → 광고에서 「광고 ID 삭제」 또는 「광고 ID 재설정」</li>
+  <li>아이폰: 설정 → 개인정보 보호 및 보안 → 추적에서 이 앱의 추적 허용 끄기</li>
+</ul>
+<h3>결제</h3>
+<p>결제는 Google Play와 Apple App Store가 처리합니다. 카드 정보는 우리에게 오지 않습니다.</p>
+
+<h2>2. 보유 기간</h2>
+<ul>
+  <li>게임 기록과 식별값: 직접 지울 때까지 또는 서비스가 끝날 때까지</li>
+  <li>12개월 동안 접속이 없는 기록: 자동으로 지움</li>
+  <li>방 안의 기록: 방이 없어질 때까지(모두 나가거나 접속이 끊긴 방은, 다음에 누군가 방에 들어갈 때 지움)</li>
+  <li>접속 주소를 바꾼 값: 그날과 전날 것만(지난 것은 새 접속이 있을 때 지움)</li>
+  <li>결제 기록(주문 번호, 금액, 날짜): 스토어(Google Play, Apple App Store)가 보관합니다. 우리 서버의 기록을 지워도 남으며, 전자상거래법이 정한 기간(계약·결제 기록 5년) 동안 지워지지 않을 수 있습니다.</li>
+  <li>서버 호스팅 회사의 접속 기록과 백업: 7일까지</li>
+</ul>
+
+<h2>3. 제3자 제공</h2>
+<p>아래 4번에 적은 서버, 광고, 결제 회사 말고는 개인정보를 넘기지 않습니다. 광고를 위해 Google이 직접 수집하는 정보는 Google의 처리방침을 따릅니다.</p>
+
+<h2>4. 처리 위탁과 국외 이전</h2>
+<h3>Supabase (데이터베이스 호스팅, 처리 위탁)</h3>
+<ul>
+  <li>항목: 1번의 식별값, 게임 기록, 방 안의 기록, 접속 주소를 바꾼 값, 접속 기록</li>
+  <li>목적: 서버 운영과 기록 보관</li>
+  <li>이전 국가(서버 리전): 대한민국(서울)</li>
+  <li>이전 때와 방법: 게임을 할 때 인터넷으로 전송</li>
+  <li>보유 기간: 2번과 같음</li>
+  <li>연락처: privacy@supabase.com</li>
+</ul>
+<h3>Google (AdMob 광고)</h3>
+<ul>
+  <li>항목: 광고 ID, 기기 정보, 대략의 위치 등</li>
+  <li>목적: 광고 보여 주기</li>
+  <li>이전 국가: 미국 등 Google의 서버가 있는 여러 나라</li>
+  <li>이전 때와 방법: 광고를 불러오거나 보여 줄 때 인터넷으로 전송</li>
+  <li>보유 기간과 연락처: <a href="https://policies.google.com/privacy">Google 개인정보처리방침</a></li>
+</ul>
+<p>국외 이전을 원하지 않으면 게임을 쓰지 않거나 기록을 지울 수 있습니다. 이 경우 온라인 게임은 이용하기 어렵습니다.</p>
+
+<h2>5. 이용자의 권리와 행사 방법</h2>
+<p>내 정보의 열람, 정정, 삭제, 처리 정지를 요청할 수 있습니다. 별명, 요원, 효과는 앱에서 바꿀 수 있고, 삭제는 앱에서 바로 할 수 있습니다. 그 밖의 요청은 설정 화면의 「기록 번호」를 적어 <a href="mailto:ados3975@gmail.com">ados3975@gmail.com</a>로 보내 주세요.</p>
+<h3>법정대리인의 권리</h3>
+<p>만 14세 미만은 이용할 수 없습니다. 만 14세 미만 아동의 기록이 있는 것을 알게 되면 지웁니다. 법정대리인은 아동의 정보에 대해 열람, 정정, 삭제, 처리 정지를 같은 이메일로 요청할 수 있고, 이용자는 대리인을 통해 요청할 수도 있습니다. 이때 대리인인지 확인할 수 있습니다.</p>
+
+<h2>6. 파기 절차와 방법, 안전성 확보 조치</h2>
+<h3>파기</h3>
+<ul>
+  <li>「내 기록 지우기」를 누르면 서버가 그 자리에서 내 기록을 데이터베이스에서 지웁니다.</li>
+  <li>이메일로 요청하면 운영자가 기록 번호로 찾아 지웁니다.</li>
+  <li>보유 기간이 끝난 정보는 서버가 2번에 적은 때에 자동으로 지웁니다.</li>
+  <li>백업에 남은 것은 2번에 적은 백업 보관 기간이 지나면 없어집니다. 종이로 보관하는 정보는 없습니다.</li>
+</ul>
+<h3>안전하게 지키려고 하는 일</h3>
+<ul>
+  <li>앱과 서버 사이는 암호화된 연결(HTTPS)로 주고받습니다.</li>
+  <li>기기 식별값, 구매 확인값, 접속 주소는 되돌릴 수 없게 바꾼 값만 적습니다.</li>
+  <li>앱은 정해진 창구 하나로만 서버에 부탁할 수 있고, 데이터베이스의 표를 직접 읽거나 고칠 수 없습니다.</li>
+  <li>관리자 접근: 운영자만 들어갈 수 있고, 비밀번호와 비밀 열쇠는 앱에 넣지 않습니다.</li>
+</ul>
+
+<div class="delete" id="delete">
+<h2>7. 내 기록 지우기 (계정 삭제)</h2>
+<h3>앱에서 (바로 지워짐)</h3>
+<ol>
+  <li>「너 사람이지?」를 엽니다.</li>
+  <li><b>설정 → 「내 기록 지우기」</b>를 누릅니다.</li>
+</ol>
+<p>서버의 내 기록(별명, 볼트, 컵, 꾸미기, 구매 기록 등)이 바로 전부 지워지며 <b>되돌릴 수 없습니다</b>.</p>
+<ul>
+  <li>지운 뒤 앱은 곧바로 빈 새 기록을 만듭니다. 같은 폰이라 기기 식별값은 같고, 볼트와 컵은 0부터 시작합니다.</li>
+  <li>돈으로 산 상품은 스토어의 구매 복원으로 되찾을 수 있습니다. 되찾으면 산 상품의 종류가 새 기록에 다시 적힙니다. 안드로이드는 앱을 켤 때 저절로 되찾기도 합니다.</li>
+  <li>새 기록도 남기고 싶지 않으면, 아래 방법으로 지워 달라고 하고 앱을 지우면 됩니다.</li>
+</ul>
+<h3>앱 없이 (이메일 요청, 다시 깔지 않아도 됨)</h3>
+<p><a href="mailto:ados3975@gmail.com">ados3975@gmail.com</a>로 제목을 「너 사람이지? 기록 삭제」로 해서, 앱의 설정 화면에 있는 <b>「기록 번호」</b>를 적어 보내 주세요. 그 번호의 기록을 지웁니다.</p>
+<p>앱을 이미 지워 번호를 모르면, 12개월 동안 접속이 없는 기록은 자동으로 지워집니다.</p>
+<p>접속 주소를 바꾼 값은 기록 번호와 이어져 있지 않으며, 2번에 적은 때에 따로 없어집니다. <a href="#delete-en">How to delete your data (English)</a></p>
+</div>
+
+<h2>8. 개인정보 보호책임자와 문의처</h2>
+<p>책임자: 아도스 대표<br>운영자: 아도스(ADOS)<br>문의: <a href="mailto:ados3975@gmail.com">ados3975@gmail.com</a></p>
+
+<h2>9. 방침이 바뀔 때</h2>
+<p>바뀌는 내용과 시행일을 이 페이지에 알립니다.</p>
+</section>
+
+<hr>
+
+<section lang="en" id="en">
+<h1>You Human? (너 사람이지?)<br>Privacy Policy</h1>
+<p>Operator: ADOS (아도스), Republic of Korea ("we")<br><a href="#delete-en">Delete my data</a> · <a href="../info/#en">Contact, business information and refunds</a></p>
+<p>There is no sign-up or login. We do not collect your email, phone number, name, address, contacts or photos, and the app does not ask for microphone or location permission. People under 14 may not use the game, and it is not directed at children.</p>
+<h3>Permissions included in the Android app</h3>
+<p>None of these show a separate prompt. There is no contacts, photos, location, microphone or camera permission.</p>
+<ul>
+  <li>Internet and network state: online play and ads</li>
+  <li>Vibration: game effects</li>
+  <li>Advertising ID (AD_ID) and ad services for ad ID, attribution and topics (ACCESS_ADSERVICES_AD_ID, ACCESS_ADSERVICES_ATTRIBUTION, ACCESS_ADSERVICES_TOPICS): Google ads</li>
+  <li>Google Play billing (BILLING): in-app purchases</li>
+  <li>Keep awake (WAKE_LOCK) and foreground service (FOREGROUND_SERVICE): included by the advertising tools</li>
+</ul>
+
+<h2>1. What we process and why</h2>
+<h3>Device identifier: to recognize your record and keep your progress after reinstalling</h3>
+<ul>
+  <li>Android: ANDROID_ID is turned into a one-way value (SHA-256) on your phone before it is sent.</li>
+  <li>iPhone: a random value made by the app and kept in the Keychain. It can stay on the phone after you remove the app.</li>
+  <li>The server stores only a further transformed version of what it receives.</li>
+</ul>
+<h3>Game data: to run the game, give rewards, rank players and deliver purchases</h3>
+<ul>
+  <li>Nickname (two numbers from a fixed word list), chosen agent and report effect</li>
+  <li>Bolts, cups, highest cups, rounds played, cosmetics owned, daily task progress</li>
+  <li>Boxes opened, rounds counted toward the next box, and the bolts from a box you just opened</li>
+  <li>How many times you doubled a reward that day</li>
+  <li>Your last 5 rounds (round number, time it ended, bolts received, whether you doubled them)</li>
+  <li>The day you last connected (so that unused records can be deleted)</li>
+  <li>Which products you bought, and a one-way value made from the purchase proof</li>
+</ul>
+<h3>Room records: to run a round with the people in your room</h3>
+<ul>
+  <li>Your seat, when you press and release, your report, the phrases you pick, and when your phone last answered</li>
+  <li>These disappear together with the room.</li>
+</ul>
+<p>Other players may see your nickname, agent, effect and cups in a room or on the leaderboard. Players can only send preset phrases; there is no text box.</p>
+<p>We also keep daily totals, such as the number of rounds, that do not identify anyone.</p>
+<h3>IP address: to stop too many accounts being made from one address in a day</h3>
+<ul>
+  <li>When your record is first created, we store a salted, one-way value of the address with a count of records created that day.</li>
+  <li>We keep only today's and yesterday's. Older ones are deleted when someone next connects, so they can stay a little longer if nobody does.</li>
+  <li>Our hosting company also keeps its standard access logs.</li>
+</ul>
+<h3>Ads</h3>
+<p>Ads are shown by Google AdMob. Google itself collects information such as the advertising ID, device information and approximate location. See the <a href="https://policies.google.com/privacy">Google Privacy Policy</a> and <a href="https://policies.google.com/technologies/ads">how Google uses information in advertising</a>.</p>
+<ul>
+  <li>Where required (for example in Europe) we show an ad consent form. You can change your choice in Settings → Ad privacy choices.</li>
+  <li>On iPhone you may be asked whether to allow tracking for ads. The game works the same if you decline.</li>
+  <li>The ad tools start only after your first round, and never start if you bought Remove Ads.</li>
+</ul>
+<h3>Automatic collection of the advertising ID and how to refuse it</h3>
+<p>Once the ad tools start, your phone's advertising ID is sent to Google automatically. You can stop this as below, and the game works the same. Menu names differ slightly between phones.</p>
+<ul>
+  <li>Android: phone settings → Privacy (or Google) → Ads → delete or reset the advertising ID</li>
+  <li>iPhone: Settings → Privacy &amp; Security → Tracking → turn it off for this app</li>
+</ul>
+<h3>Payments</h3>
+<p>Payments are handled by Google Play and the Apple App Store. We never receive your card details.</p>
+
+<h2>2. How long we keep it</h2>
+<ul>
+  <li>Game data and identifier: until you delete it or the service ends</li>
+  <li>Records with no connection for 12 months: deleted automatically</li>
+  <li>Room records: until the room is gone (an abandoned room is deleted the next time someone enters a room)</li>
+  <li>Transformed IP value: today's and yesterday's only (older ones are deleted at the next new connection)</li>
+  <li>Payment records (order number, amount, date): kept by the store (Google Play, Apple App Store). They remain even if you delete your game data, and may be kept for the period Korean e-commerce law requires (5 years for contract and payment records).</li>
+  <li>Hosting logs and backups: up to 7 days</li>
+</ul>
+
+<h2>3. Sharing with third parties</h2>
+<p>We do not pass personal data to anyone other than the hosting, advertising and payment companies described here. Data that Google collects for ads is covered by Google's policy.</p>
+
+<h2>4. Processors and international transfer</h2>
+<h3>Supabase (database hosting, processor)</h3>
+<ul>
+  <li>Data: the identifier, game data, room records, transformed IP value and access logs</li>
+  <li>Purpose: running the server and storing records</li>
+  <li>Country (server region): Republic of Korea (Seoul)</li>
+  <li>When and how: sent over the internet while you play</li>
+  <li>Retention: as in section 2</li>
+  <li>Contact: privacy@supabase.com</li>
+</ul>
+<h3>Google (AdMob ads)</h3>
+<ul>
+  <li>Data: advertising ID, device information, approximate location and similar</li>
+  <li>Purpose: showing ads</li>
+  <li>Country: the United States and other countries where Google has servers</li>
+  <li>When and how: sent over the internet when ads are loaded or shown</li>
+  <li>Retention and contact: <a href="https://policies.google.com/privacy">Google Privacy Policy</a></li>
+</ul>
+<p>If you do not want your data transferred abroad, you can stop using the game or delete your data. Online play will then be unavailable to you in practice.</p>
+
+<h2>5. Your rights</h2>
+<p>You can ask to see, correct or delete your data, or to stop its processing. You can change your nickname, agent and effect in the app, and delete your data there at once. For anything else, email <a href="mailto:ados3975@gmail.com">ados3975@gmail.com</a> with the Record ID shown in Settings.</p>
+<h3>Parents and legal guardians</h3>
+<p>People under 14 may not use the game. If we learn that we hold a record of a child under 14, we delete it. A legal guardian can ask at the same address to see, correct or delete the child's data or to stop its processing, and you can also make a request through a representative. We may check that the person is entitled to act for you.</p>
+
+<h2>6. Deletion procedure and security</h2>
+<h3>Deletion</h3>
+<ul>
+  <li>When you delete your data in the app, the server removes your record from the database right then.</li>
+  <li>When you ask by email, the operator finds the record by its Record ID and deletes it.</li>
+  <li>Data whose retention period has ended is deleted automatically at the times given in section 2.</li>
+  <li>Copies in backups disappear when the backup period in section 2 ends. We keep nothing on paper.</li>
+</ul>
+<h3>Security measures</h3>
+<ul>
+  <li>The app and the server talk over an encrypted connection (HTTPS).</li>
+  <li>Device identifiers, purchase proofs and IP addresses are stored only as one-way values.</li>
+  <li>The app can reach the server only through a single entry point and cannot read or change database tables directly.</li>
+  <li>Administrator access: only the operator can sign in, and passwords and secret keys are never put in the app.</li>
+</ul>
+
+<div class="delete" id="delete-en">
+<h2>7. Delete my data (account deletion)</h2>
+<h3>In the app (immediate)</h3>
+<ol>
+  <li>Open You Human?</li>
+  <li>Go to <b>Settings → Delete my data</b>.</li>
+</ol>
+<p>All of your records on the server (nickname, bolts, cups, cosmetics, purchase records and so on) are deleted right away. <b>This cannot be undone.</b></p>
+<ul>
+  <li>The app then creates a new, empty record straight away. It is the same phone, so the device identifier is the same; bolts and cups start again from 0.</li>
+  <li>Things you paid for can come back with the store's restore purchases function. If they do, the products you own are written to the new record. On Android this can happen by itself when you open the app.</li>
+  <li>If you do not want the new record either, ask us to delete it as described below and remove the app.</li>
+</ul>
+<h3>Without the app (email request, no reinstall needed)</h3>
+<p>Email <a href="mailto:ados3975@gmail.com">ados3975@gmail.com</a> with the subject "You Human? data deletion" and the <b>Record ID</b> shown on the Settings screen. We will delete that record.</p>
+<p>If you already removed the app and do not know the number, records with no connection for 12 months are deleted automatically.</p>
+<p>The transformed IP value is not linked to your Record ID and disappears separately, as described in section 2.</p>
+</div>
+
+<h2>8. Contact and privacy officer</h2>
+<p>Privacy officer: Owner of ADOS<br>Operator: ADOS (아도스), Republic of Korea<br>Contact: <a href="mailto:ados3975@gmail.com">ados3975@gmail.com</a></p>
+
+<h2>9. Changes</h2>
+<p>We will announce changes and their effective date on this page.</p>
+</section>
+
+</main>
+</body>
+</html>
